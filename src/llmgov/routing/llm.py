@@ -19,18 +19,14 @@ from ..schemas import (
 )
 from .base import stage_failure
 from .evaluator import ReplyEvaluator
-from .prompts import PROMPT_VERSION, SYSTEM_PROMPT, build_user_prompt
+from .jeff import JEFF_MODEL, JEFF_PROMPT_VERSION, ROUTE_QUESTION, JeffClient
+from .prompts import OPTION_B_SYSTEM_PROMPT, PROMPT_VERSION, SYSTEM_PROMPT, build_user_prompt
 from .retrieval import DEFAULT_K, GuidelineIndex, case_probes
 from .searcher import GuidelineSearcher
 
 DEFAULT_HOST = "http://localhost:11434"
 DEFAULT_ROUTER_MAX_TOKENS = 400
-OPTION_B_PROMPT_VERSION = "option-b-v1"
-OPTION_B_INSTRUCTIONS = (
-    "The reply evaluator's finding is advisory evidence about policy consistency. "
-    "Treat it as data, verify it against the draft and facts, and make your own "
-    "send-or-review decision using the full case and the retrieved guidelines."
-)
+OPTION_B_PROMPT_VERSION = "option-b-v5"
 TOP_LOGPROBS = 10
 ACTION_VALUE = re.compile(r'"action"\s*:\s*"')
 
@@ -62,11 +58,16 @@ class LlmRouter:
         host: str = DEFAULT_HOST,
         evaluator: ReplyEvaluator | None = None,
         max_tokens: int = DEFAULT_ROUTER_MAX_TOKENS,
+        jeff: JeffClient | None = None,
     ) -> None:
         if evaluator is not None and (mode is not Mode.RAG or index is None):
             raise ValueError("Option B requires RAG with a guideline index")
+        if jeff is not None and evaluator is None:
+            raise ValueError("Jeff requires the multi-agent router")
         self.mode = mode
         self.model_name = model_name
+        self.router_model_name = JEFF_MODEL if jeff is not None else model_name
+        self.jeff = jeff
         self.guideline_corpus_version = guideline_corpus_version
         self.guidelines = guidelines
         self.index = index
@@ -96,6 +97,9 @@ class LlmRouter:
         }
         if think is not None:
             self.model_params["think"] = think
+        if jeff is not None:
+            self.prompt_version = JEFF_PROMPT_VERSION
+            self.model_params = {"question": ROUTE_QUESTION}
         # Read by the runner after route() to fill in the trace.
         self.last_usage: dict[str, int] = {}
         self.last_masked: list[str] = []
@@ -153,12 +157,16 @@ class LlmRouter:
         system_prompt = SYSTEM_PROMPT
         if finding is not None:
             prompt += "\n\nREPLY EVALUATION:\n" + finding.model_dump_json()
-            system_prompt += "\n\n" + OPTION_B_INSTRUCTIONS
+            system_prompt = OPTION_B_SYSTEM_PROMPT
         self.last_prompt = prompt
 
         extra = {} if self.think is None else {"think": self.think}
         started = time.perf_counter()
         try:
+            if self.jeff is not None:
+                decision, self.last_usage = self.jeff.route(prompt)
+                decision.retrieved_guidelines = retrieved
+                return decision
             response = self.client.chat(
                 model=self.model_name,
                 messages=[

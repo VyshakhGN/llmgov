@@ -57,6 +57,7 @@ def run_cases(
     )
     emit = report or (lambda text: print(text, end="", flush=True))
     architecture = getattr(router, "architecture", "baseline")
+    router_model = getattr(router, "router_model_name", getattr(router, "model_name", "n/a"))
 
     for i, case in enumerate(cases, start=1):
         if should_stop is not None and should_stop():
@@ -212,7 +213,7 @@ def run_cases(
                 architecture=architecture,
                 guideline_corpus_version=router.guideline_corpus_version,
                 prompt_version=getattr(router, "prompt_version", "n/a"),
-                model_name=getattr(router, "model_name", "n/a"),
+                model_name=router_model,
                 model_params=getattr(router, "model_params", {}),
                 retriever_config=getattr(router, "retriever_config", {}),
                 environment=env,

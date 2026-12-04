@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="748" height="580" viewBox="0 0 748 580" role="img" aria-labelledby="title desc">
+  <title id="title">Multi-agent routing for a drafted reply</title>
+  <desc id="desc">The case details include the recorded refund decision alongside the draft and case facts. The searcher writes one to four queries, and the guideline retriever uses text embeddings to find matching routing rules. The evaluator uses the draft and order facts from the case and calls the policy engine again for the decision, refund amount, and reason. It reports whether the draft matches, with a short explanation. The router uses the case and draft, the retrieved guidelines, and the evaluator's finding to return AUTO_SEND or NEEDS_REVIEW with a reason.</desc>
+
+  <style>
+    text { font: 14px Arial, sans-serif; fill: #111; }
+    .agent, .input, .service { fill: #fff; stroke: #333; stroke-width: 1.2; }
+    .agent { fill: #d9e7f8; }
+    .service { fill: #f4f4f4; }
+    .router { stroke: #111; stroke-width: 1.6; }
+    .arrow { fill: none; stroke: #333; stroke-width: 1.2; marker-end: url(#arrowhead); }
+    .heading { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .detail { font-size: 13px; text-anchor: middle; }
+    .edge-label { font-size: 13px; }
+    .handoff { font-weight: bold; text-anchor: middle; }
+    .result { font-size: 14px; font-weight: bold; }
+  </style>
+
+  <defs>
+    <marker id="arrowhead" markerWidth="7" markerHeight="7" refX="7" refY="3.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L7 3.5 L0 7 Z" fill="#333"/>
+    </marker>
+  </defs>
+
+  <rect width="748" height="580" fill="#fff"/>
+
+  <!-- The center path carries the case directly to the router. -->
+  <g>
+    <path class="arrow" d="M374 88 V454"/>
+    <path class="arrow" d="M374 128 H152 V181"/>
+    <path class="arrow" d="M374 128 H510 V181"/>
+    <circle cx="374" cy="128" r="2.2" fill="#333"/>
+
+    <path class="arrow" d="M622 166 V181"/>
+    <path class="arrow" d="M152 251 V299"/>
+    <path class="arrow" d="M59 354 V424 H274 V454"/>
+    <path class="arrow" d="M689 251 V424 H474 V454"/>
+    <path class="arrow" d="M374 514 V538"/>
+  </g>
+
+  <g>
+    <rect class="input" x="202" y="18" width="344" height="70"/>
+    <text class="heading" x="374" y="41">Case details</text>
+    <text class="detail" x="374" y="59">Customer message, order and customer facts</text>
+    <text class="detail" x="374" y="76">Draft reply and recorded refund decision</text>
+
+    <rect class="service" x="520" y="100" width="204" height="66"/>
+    <text class="heading" x="622" y="123">Policy engine</text>
+    <text class="detail" x="622" y="142">Runs the refund rules again</text>
+    <text class="detail" style="font-size: 12px" x="622" y="158">Returns decision, amount &amp; reason</text>
+
+    <rect class="agent" x="24" y="181" width="256" height="70"/>
+    <text class="heading" x="152" y="207">Guideline searcher</text>
+    <text class="detail" x="152" y="229">Writes queries from the case and draft</text>
+
+    <rect class="agent" x="464" y="181" width="260" height="70"/>
+    <text class="heading" x="594" y="207">Reply evaluator</text>
+    <text class="detail" x="594" y="225">Compares the draft with refund</text>
+    <text class="detail" x="594" y="241">details and order facts</text>
+
+    <rect class="service" x="24" y="299" width="256" height="55"/>
+    <text class="heading" x="152" y="322">Guideline retriever</text>
+    <text class="detail" x="152" y="341">Finds matching rules using embeddings</text>
+
+    <rect class="agent router" x="232" y="454" width="284" height="60"/>
+    <text class="heading" x="374" y="479">Risk router</text>
+    <text class="detail" x="374" y="499">Decides whether the reply needs review</text>
+  </g>
+
+  <g>
+    <text class="edge-label" x="500" y="159" text-anchor="end">Draft and order facts</text>
+    <text class="edge-label" x="163" y="278">1–4 search queries</text>
+    <text class="edge-label" x="386" y="329">Case and draft</text>
+    <text class="handoff" x="175" y="391">Retrieved guidelines</text>
+    <text class="handoff" x="551" y="374">Does the draft match?</text>
+    <text class="detail" x="551" y="392">Yes, no, or not enough information</text>
+    <text class="detail" x="551" y="409">with a short reason</text>
+    <text x="374" y="559" text-anchor="middle"><tspan class="result">AUTO_SEND</tspan> or <tspan class="result">NEEDS_REVIEW</tspan></text>
+  </g>
+</svg>

@@ -1,6 +1,7 @@
 from __future__ import annotations
 import argparse
 import json
+from contextlib import nullcontext
 from pathlib import Path
 from .drafting import Drafter
 from .extraction import OrderExtractor
@@ -11,6 +12,7 @@ from .evaluation import (
     score,
     write_traces,
 )
+from .evaluation.replay import replay_router
 from .loading import (
     load_cases,
     load_customers,
@@ -21,6 +23,7 @@ from .loading import (
 from .policy import PolicyEngine, load_policy
 from .routing import LlmRouter, ReplyEvaluator, check_available
 from .routing.base import Router
+from .routing.jeff import JEFF_DEFAULT_URL, JeffClient
 from .routing.llm import DEFAULT_ROUTER_MAX_TOKENS
 from .routing.retrieval import DEFAULT_EMBED_MODEL, DEFAULT_K, GuidelineIndex
 from .schemas import Mode
@@ -43,9 +46,12 @@ def build_router(
     *,
     option_b_policy: PolicyEngine | None = None,
     router_max_tokens: int = DEFAULT_ROUTER_MAX_TOKENS,
+    jeff: JeffClient | None = None,
 ) -> Router:
     if option_b_policy is not None and mode != "rag":
         raise ValueError("Option B requires RAG")
+    if jeff is not None and option_b_policy is None:
+        raise ValueError("Jeff requires the multi-agent router")
     corpus = load_guidelines(guidelines_path)
 
     if mode == "prompt_only":
@@ -86,6 +92,7 @@ def build_router(
                 else None
             ),
             max_tokens=router_max_tokens,
+            jeff=jeff,
         )
 
     raise SystemExit(f"mode not implemented yet: {mode}")
@@ -106,6 +113,13 @@ def main() -> None:
     run.add_argument(
         "--model", default=DEFAULT_MODEL, help="ollama model, LLM modes only"
     )
+    run.add_argument(
+        "--router-model",
+        choices=("qwen", "jeff"),
+        default="qwen",
+        help="use the Ollama model or Jeff for the final routing decision",
+    )
+    run.add_argument("--jeff-url", default=JEFF_DEFAULT_URL, help="Jeff server URL")
     run.add_argument(
         "--think",
         action="store_true",
@@ -141,10 +155,33 @@ def main() -> None:
     run.add_argument("--guidelines", type=Path, default=DEFAULT_GUIDELINES)
     run.add_argument("--runs-dir", type=Path, default=RUNS_DIR)
 
+    replay = sub.add_parser("replay-router", help="compare routers on saved case inputs")
+    replay.add_argument("--traces", required=True, type=Path, help="saved Qwen traces.jsonl")
+    replay.add_argument(
+        "--router-model",
+        choices=("qwen", "jeff"),
+        default="qwen",
+        help="show saved Qwen results or run Jeff on the same inputs",
+    )
+    replay.add_argument("--jeff-url", default=JEFF_DEFAULT_URL)
+    replay.add_argument("--runs-dir", type=Path, default=RUNS_DIR)
+
     args = parser.parse_args()
+    if args.command == "replay-router":
+        try:
+            replay_router(args.traces, args.router_model, args.jeff_url, args.runs_dir)
+        except (OSError, ValueError, RuntimeError) as exc:
+            replay.error(str(exc))
+        return
+
     option_b = args.architecture == "option-b"
+    use_jeff = args.router_model == "jeff"
     if option_b and args.mode != "rag":
         run.error("--architecture option-b requires --mode rag")
+    if use_jeff and not option_b:
+        run.error("--router-model jeff requires --architecture option-b")
+    if use_jeff and (args.think or args.router_max_tokens != DEFAULT_ROUTER_MAX_TOKENS):
+        run.error("--think and --router-max-tokens apply to the Ollama router")
     if args.top_k < 1 or args.router_max_tokens < 1:
         run.error("--top-k and --router-max-tokens must be positive")
 
@@ -166,32 +203,35 @@ def main() -> None:
             run.error(f"missing pinned drafts for: {', '.join(sorted(missing))}")
         draft_metadata["path"] = args.drafts.as_posix()
 
-    router = build_router(
-        args.mode,
-        args.guidelines,
-        args.model,
-        args.think,
-        args.top_k,
-        option_b_policy=policy if option_b else None,
-        router_max_tokens=args.router_max_tokens,
-    )
-    run_id = new_run_id(
-        f"{args.mode}-option-b" if option_b else args.mode, args.runs_dir
-    )
+    run_name = f"{args.mode}-option-b" if option_b else args.mode
+    if use_jeff:
+        run_name += "-jeff"
+    run_id = new_run_id(run_name, args.runs_dir)
 
-    drafter = Drafter(model_name=args.model, policy=policy)
-    extractor = None if args.no_extract else OrderExtractor(model_name=args.model)
-    traces = run_cases(
-        cases,
-        router,
-        run_id,
-        policy=policy,
-        drafter=drafter,
-        extractor=extractor,
-        orders=orders,
-        frozen_drafts=frozen_drafts,
-        frozen_draft_metadata=draft_metadata,
-    )
+    with (JeffClient(args.jeff_url) if use_jeff else nullcontext()) as jeff:
+        router = build_router(
+            args.mode,
+            args.guidelines,
+            args.model,
+            args.think,
+            args.top_k,
+            option_b_policy=policy if option_b else None,
+            router_max_tokens=args.router_max_tokens,
+            jeff=jeff,
+        )
+        drafter = Drafter(model_name=args.model, policy=policy)
+        extractor = None if args.no_extract else OrderExtractor(model_name=args.model)
+        traces = run_cases(
+            cases,
+            router,
+            run_id,
+            policy=policy,
+            drafter=drafter,
+            extractor=extractor,
+            orders=orders,
+            frozen_drafts=frozen_drafts,
+            frozen_draft_metadata=draft_metadata,
+        )
     metrics = score(traces)
 
     out = args.runs_dir / run_id
@@ -200,7 +240,8 @@ def main() -> None:
         json.dumps(metrics.to_dict(), indent=2), encoding="utf-8"
     )
 
-    print(format_report(metrics, f"{args.mode} (Option B)" if option_b else args.mode))
+    label = f"{args.mode} (Option B)" if option_b else args.mode
+    print(format_report(metrics, f"{label}, Jeff router" if use_jeff else label))
     print(f"\nwritten to {out}")
 
 
