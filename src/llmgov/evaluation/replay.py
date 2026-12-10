@@ -8,14 +8,20 @@ from pathlib import Path
 
 import httpx
 
-from ..routing.jeff import JEFF_MODEL, JEFF_PROMPT_VERSION, ROUTE_QUESTION, JeffClient
+from ..routing.startlux import (
+    ROUTE_QUESTION,
+    STARTLUX_CONTROLS,
+    STARTLUX_MODEL,
+    STARTLUX_PROMPT_VERSION,
+    StartLuxClient,
+)
 from ..schemas import TraceRecord
 from .metrics import Metrics, score
 from .runner import new_run_id, read_traces, write_traces
 
 
 def replay_router(
-    traces_path: Path, router_model: str, jeff_url: str, runs_dir: Path
+    traces_path: Path, router_model: str, startlux_url: str, runs_dir: Path
 ) -> None:
     original = read_traces(traces_path)
     _print_counts("Saved Qwen decisions", score(original))
@@ -28,9 +34,10 @@ def replay_router(
                 f"{trace.case_id}: expected a saved multi-agent router input"
             )
 
-    run_id = new_run_id("rag-jeff-replay", runs_dir)
-    with JeffClient(jeff_url) as client:
-        replayed = [_route_with_jeff(trace, run_id, client) for trace in original]
+    run_id = new_run_id("rag-startlux-replay", runs_dir)
+    with StartLuxClient(startlux_url) as client:
+        client.check_available()
+        replayed = [_route_with_startlux(trace, run_id, client) for trace in original]
 
     metrics = score(replayed)
     out = runs_dir / run_id
@@ -39,18 +46,20 @@ def replay_router(
     (out / "metrics.json").write_text(
         json.dumps(metrics.to_dict(), indent=2), encoding="utf-8"
     )
-    _print_counts("Jeff decisions", metrics)
+    _print_counts("StartLux decisions", metrics)
     print(f"\nwritten to {out}")
 
 
-def _route_with_jeff(
-    source: TraceRecord, run_id: str, client: JeffClient
+def _route_with_startlux(
+    source: TraceRecord, run_id: str, client: StartLuxClient
 ) -> TraceRecord:
     started = time.perf_counter()
     try:
         decision, usage = client.route(source.stages.router_prompt)
     except (httpx.HTTPError, KeyError, TypeError, ValueError) as exc:
-        raise RuntimeError(f"{source.case_id}: Jeff request failed ({exc})") from exc
+        raise RuntimeError(
+            f"{source.case_id}: StartLux request failed ({exc})"
+        ) from exc
     decision.retrieved_guidelines = source.decision.retrieved_guidelines
 
     return source.model_copy(
@@ -58,14 +67,15 @@ def _route_with_jeff(
             "trace_id": str(uuid.uuid4()),
             "run_id": run_id,
             "created_at": datetime.now(timezone.utc),
-            "model_name": JEFF_MODEL,
+            "model_name": STARTLUX_MODEL,
             "model_params": {
                 "question": ROUTE_QUESTION,
+                **STARTLUX_CONTROLS,
                 "source_run_id": source.run_id,
                 "source_prompt_version": source.prompt_version,
             },
             "environment": {},
-            "prompt_version": JEFF_PROMPT_VERSION,
+            "prompt_version": STARTLUX_PROMPT_VERSION,
             "seed": None,
             "decision": decision,
             "enforced_action": decision.action,

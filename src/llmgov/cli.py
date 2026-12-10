@@ -23,9 +23,9 @@ from .loading import (
 from .policy import PolicyEngine, load_policy
 from .routing import LlmRouter, ReplyEvaluator, check_available
 from .routing.base import Router
-from .routing.jeff import JEFF_DEFAULT_URL, JeffClient
 from .routing.llm import DEFAULT_ROUTER_MAX_TOKENS
 from .routing.retrieval import DEFAULT_EMBED_MODEL, DEFAULT_K, GuidelineIndex
+from .routing.startlux import STARTLUX_DEFAULT_URL, StartLuxClient
 from .schemas import Mode
 
 DEFAULT_GUIDELINES = Path("data/guidelines/v2/returns-escalation-policy.pdf")
@@ -46,12 +46,12 @@ def build_router(
     *,
     option_b_policy: PolicyEngine | None = None,
     router_max_tokens: int = DEFAULT_ROUTER_MAX_TOKENS,
-    jeff: JeffClient | None = None,
+    startlux: StartLuxClient | None = None,
 ) -> Router:
     if option_b_policy is not None and mode != "rag":
         raise ValueError("Option B requires RAG")
-    if jeff is not None and option_b_policy is None:
-        raise ValueError("Jeff requires the multi-agent router")
+    if startlux is not None and option_b_policy is None:
+        raise ValueError("StartLux requires the multi-agent router")
     corpus = load_guidelines(guidelines_path)
 
     if mode == "prompt_only":
@@ -92,7 +92,7 @@ def build_router(
                 else None
             ),
             max_tokens=router_max_tokens,
-            jeff=jeff,
+            startlux=startlux,
         )
 
     raise SystemExit(f"mode not implemented yet: {mode}")
@@ -115,11 +115,11 @@ def main() -> None:
     )
     run.add_argument(
         "--router-model",
-        choices=("qwen", "jeff"),
+        choices=("qwen", "startlux"),
         default="qwen",
-        help="use the Ollama model or Jeff for the final routing decision",
+        help="use the Ollama model or StartLux for the final routing decision",
     )
-    run.add_argument("--jeff-url", default=JEFF_DEFAULT_URL, help="Jeff server URL")
+    run.add_argument("--startlux-url", default=STARTLUX_DEFAULT_URL, help="StartLux server URL")
     run.add_argument(
         "--think",
         action="store_true",
@@ -159,28 +159,28 @@ def main() -> None:
     replay.add_argument("--traces", required=True, type=Path, help="saved Qwen traces.jsonl")
     replay.add_argument(
         "--router-model",
-        choices=("qwen", "jeff"),
+        choices=("qwen", "startlux"),
         default="qwen",
-        help="show saved Qwen results or run Jeff on the same inputs",
+        help="show saved Qwen results or run StartLux on the same inputs",
     )
-    replay.add_argument("--jeff-url", default=JEFF_DEFAULT_URL)
+    replay.add_argument("--startlux-url", default=STARTLUX_DEFAULT_URL)
     replay.add_argument("--runs-dir", type=Path, default=RUNS_DIR)
 
     args = parser.parse_args()
     if args.command == "replay-router":
         try:
-            replay_router(args.traces, args.router_model, args.jeff_url, args.runs_dir)
+            replay_router(args.traces, args.router_model, args.startlux_url, args.runs_dir)
         except (OSError, ValueError, RuntimeError) as exc:
             replay.error(str(exc))
         return
 
     option_b = args.architecture == "option-b"
-    use_jeff = args.router_model == "jeff"
+    use_startlux = args.router_model == "startlux"
     if option_b and args.mode != "rag":
         run.error("--architecture option-b requires --mode rag")
-    if use_jeff and not option_b:
-        run.error("--router-model jeff requires --architecture option-b")
-    if use_jeff and (args.think or args.router_max_tokens != DEFAULT_ROUTER_MAX_TOKENS):
+    if use_startlux and not option_b:
+        run.error("--router-model startlux requires --architecture option-b")
+    if use_startlux and (args.think or args.router_max_tokens != DEFAULT_ROUTER_MAX_TOKENS):
         run.error("--think and --router-max-tokens apply to the Ollama router")
     if args.top_k < 1 or args.router_max_tokens < 1:
         run.error("--top-k and --router-max-tokens must be positive")
@@ -204,11 +204,16 @@ def main() -> None:
         draft_metadata["path"] = args.drafts.as_posix()
 
     run_name = f"{args.mode}-option-b" if option_b else args.mode
-    if use_jeff:
-        run_name += "-jeff"
+    if use_startlux:
+        run_name += "-startlux"
     run_id = new_run_id(run_name, args.runs_dir)
 
-    with (JeffClient(args.jeff_url) if use_jeff else nullcontext()) as jeff:
+    with (StartLuxClient(args.startlux_url) if use_startlux else nullcontext()) as startlux:
+        if startlux is not None:
+            try:
+                startlux.check_available()
+            except RuntimeError as exc:
+                run.error(str(exc))
         router = build_router(
             args.mode,
             args.guidelines,
@@ -217,7 +222,7 @@ def main() -> None:
             args.top_k,
             option_b_policy=policy if option_b else None,
             router_max_tokens=args.router_max_tokens,
-            jeff=jeff,
+            startlux=startlux,
         )
         drafter = Drafter(model_name=args.model, policy=policy)
         extractor = None if args.no_extract else OrderExtractor(model_name=args.model)
@@ -241,7 +246,7 @@ def main() -> None:
     )
 
     label = f"{args.mode} (Option B)" if option_b else args.mode
-    print(format_report(metrics, f"{label}, Jeff router" if use_jeff else label))
+    print(format_report(metrics, f"{label}, StartLux router" if use_startlux else label))
     print(f"\nwritten to {out}")
 
 

@@ -19,10 +19,16 @@ from ..schemas import (
 )
 from .base import stage_failure
 from .evaluator import ReplyEvaluator
-from .jeff import JEFF_MODEL, JEFF_PROMPT_VERSION, ROUTE_QUESTION, JeffClient
 from .prompts import OPTION_B_SYSTEM_PROMPT, PROMPT_VERSION, SYSTEM_PROMPT, build_user_prompt
 from .retrieval import DEFAULT_K, GuidelineIndex, case_probes
 from .searcher import GuidelineSearcher
+from .startlux import (
+    ROUTE_QUESTION,
+    STARTLUX_CONTROLS,
+    STARTLUX_MODEL,
+    STARTLUX_PROMPT_VERSION,
+    StartLuxClient,
+)
 
 DEFAULT_HOST = "http://localhost:11434"
 DEFAULT_ROUTER_MAX_TOKENS = 400
@@ -58,16 +64,16 @@ class LlmRouter:
         host: str = DEFAULT_HOST,
         evaluator: ReplyEvaluator | None = None,
         max_tokens: int = DEFAULT_ROUTER_MAX_TOKENS,
-        jeff: JeffClient | None = None,
+        startlux: StartLuxClient | None = None,
     ) -> None:
         if evaluator is not None and (mode is not Mode.RAG or index is None):
             raise ValueError("Option B requires RAG with a guideline index")
-        if jeff is not None and evaluator is None:
-            raise ValueError("Jeff requires the multi-agent router")
+        if startlux is not None and evaluator is None:
+            raise ValueError("StartLux requires the multi-agent router")
         self.mode = mode
         self.model_name = model_name
-        self.router_model_name = JEFF_MODEL if jeff is not None else model_name
-        self.jeff = jeff
+        self.router_model_name = STARTLUX_MODEL if startlux is not None else model_name
+        self.startlux = startlux
         self.guideline_corpus_version = guideline_corpus_version
         self.guidelines = guidelines
         self.index = index
@@ -97,9 +103,9 @@ class LlmRouter:
         }
         if think is not None:
             self.model_params["think"] = think
-        if jeff is not None:
-            self.prompt_version = JEFF_PROMPT_VERSION
-            self.model_params = {"question": ROUTE_QUESTION}
+        if startlux is not None:
+            self.prompt_version = STARTLUX_PROMPT_VERSION
+            self.model_params = {"question": ROUTE_QUESTION, **STARTLUX_CONTROLS}
         # Read by the runner after route() to fill in the trace.
         self.last_usage: dict[str, int] = {}
         self.last_masked: list[str] = []
@@ -163,8 +169,8 @@ class LlmRouter:
         extra = {} if self.think is None else {"think": self.think}
         started = time.perf_counter()
         try:
-            if self.jeff is not None:
-                decision, self.last_usage = self.jeff.route(prompt)
+            if self.startlux is not None:
+                decision, self.last_usage = self.startlux.route(prompt)
                 decision.retrieved_guidelines = retrieved
                 return decision
             response = self.client.chat(
