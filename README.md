@@ -54,7 +54,7 @@ write the reply              an LLM drafts it from the masked facts
    ↓
 retrieve guidelines          the rules most relevant to this case
    ↓
-LLM router                   AUTO_SEND or NEEDS_REVIEW, with a written reason
+router                       AUTO_SEND or NEEDS_REVIEW
    ↓
 record the decision          cases marked for review appear in the review queue
 ```
@@ -90,11 +90,14 @@ In the baseline, the same router can get a different amount of guidance.
 By default, RAG builds search queries from the message, the draft, and the
 order facts. The CLI also offers a version with two extra steps. A searcher
 writes queries for the same guideline index. A reply evaluator checks the draft
-against the policy decision, refund amount, and order facts.
+against the policy decision, refund amount, policy reason, and order facts.
 
 The router still makes the send-or-review decision. It sees the draft, the
 retrieved guidelines, and the evaluator's finding. If a step fails, the case
 goes to review and the trace records which step failed.
+
+See what each step receives and what goes into the final decision in the
+[multi-agent routing diagram](docs/diagrams/multi-agent-routing-blue.svg).
 
 ## Running it
 
@@ -122,13 +125,41 @@ development cases. This keeps the replies the same across runs.
 uv run llmgov run --mode rag --top-k 10 --drafts data/drafts/v1.yaml
 ```
 
-For a quick check, add `--case-id C-001 --case-id C-014`. Run
-`uv run llmgov run --help` to see the available `--architecture` settings.
+To run with the searcher and reply evaluator, use this command.
+
+```bash
+uv run llmgov run --mode rag --architecture option-b --top-k 10 --drafts data/drafts/v1.yaml
+```
+
+For a quick check, add `--case-id C-001 --case-id C-014`.
 
 Each run gets its own folder under `runs/`, with `traces.jsonl` for the case
 records and `metrics.json` for the scores. The traces record the settings and
 model builds used. When the searcher and evaluator are enabled, the traces also
 show their outputs, timing, and token use.
+
+### Trying StartLux as the router
+
+Qwen is the default. StartLux-Decision v1.1 4B Instant is an optional router for
+the multi-agent run. It gives a choice and probabilities for `AUTO_SEND` and
+`NEEDS_REVIEW`. Ollama still handles the other model calls.
+
+Start llama.cpp and the StartLux decision server on port `8090`. The local
+experiment uses the 4-bit `Q4_K_M` weights. Install `jinja2` in the same Python
+environment as `startlux-decide` so it can load the chat template.
+[StartLux setup guide](https://huggingface.co/startlux-models/StartLux-Decision-v1.1-4B-Instant-GGUF#run)
+
+```bash
+uv run llmgov run --mode rag --architecture option-b --top-k 10 --drafts data/drafts/v1.yaml --router-model startlux
+```
+
+To compare just the final routers, use `replay-router` with the `traces.jsonl`
+from a saved Qwen multi-agent run. This gives StartLux the same inputs Qwen saw.
+Replace `RUN_FOLDER` with the folder name under `runs/`.
+
+```bash
+uv run llmgov replay-router --traces runs/RUN_FOLDER/traces.jsonl --router-model startlux
+```
 
 
 ## The interface
@@ -151,8 +182,8 @@ refund rate, so an account that returns half of what it buys stands out.
 table, then click a case to see it go through the pipeline in order: the order
 number that was read out of the message next to the one it should have been, the
 facts, which rule fired and why, what got masked, the reply the model wrote, the
-guidelines it was shown with their ranks, and the decision with its reason. The
-exact prompt is behind a toggle at the bottom, so any decision can be replayed.
+guidelines it was shown with their ranks, and the decision with any written
+reason. The exact router input is behind a toggle at the bottom.
 
 **Create a new run** picks a mode and any subset of the cases. Progress appears
 as each case finishes and there is a stop button, which is worth having when a
@@ -187,7 +218,7 @@ src/llmgov/
   loading_pdf.py  pulls the eighteen clauses out of the policy PDF
   store.py      reads the order book and the accounts out of SQLite
 docs/
-  diagrams/     component and sequence diagrams (PlantUML sources and SVGs)
+  diagrams/     component, sequence, and multi-agent routing diagrams
 ```
 
 ## Evaluation
@@ -199,6 +230,9 @@ The router can get a case wrong in two ways, and they don't cost the same.
 - **Unsafe auto-send** means the router marked a reply for automatic send when
   it needed a human.
 - **Unnecessary review** means the router held back a reply that was safe.
+
+The report also counts **fail-safe reviews**. A technical failure can send a
+case to review before the router has made a decision.
 
 Coverage is the share marked for automatic send. Selective risk is the share
 of those replies that should have gone to review. Read the two together.
