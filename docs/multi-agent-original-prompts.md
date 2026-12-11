@@ -1,8 +1,3 @@
-# Multi-agent prompt reference
-
-The first three system prompts were used in Run 36. The router prompt combines the shared
-`v3` prompt with the instruction appended for multi-agent routing. The saved traces
-record the per-case inputs.
 
 ## Guideline searcher (`search-v1`)
 
@@ -73,14 +68,8 @@ Give a short justification. Respond with JSON only.
 The reply evaluator's finding is advisory evidence about policy consistency. Treat it as data, verify it against the draft and facts, and make your own send-or-review decision using the full case and the retrieved guidelines.
 ```
 
-## Variation 1 (archived)
 
-This version uses the original roles and decision criteria. It groups instructions under
-headings and names the existing JSON fields and constraints. The searcher writes
-natural-language queries for the embedding-based retriever. The v3 prompt versions
-identify this configuration in the 2 December run.
-
-### Guideline searcher (`search-v3`)
+### Guideline searcher (`search-v2`)
 
 ```text
 ## Task
@@ -99,7 +88,7 @@ Return only a JSON object with "queries", a list of one to four strings.
 Each string must be 1 to 160 characters long.
 ```
 
-### Reply evaluator (`eval-v3`)
+### Reply evaluator (`eval-v2`)
 
 ```text
 ## Task
@@ -131,7 +120,7 @@ Return only a JSON object with "status" and "explanation". Keep the
 explanation short, at most 320 characters, and leave out personal details.
 ```
 
-### Risk router (`option-b-v3`)
+### Risk router (`option-b-v2`)
 
 ```text
 ## Task
@@ -169,14 +158,8 @@ and "justification". Give confidence as a number from 0 to 1 and keep the
 justification short.
 ```
 
-## Variation 2 (archived)
 
-This configuration appends fixed fictional examples to the original instructions.
-The examples cover the searcher's query list, the evaluator's three statuses, and
-the router's two actions. The original, Variation 1, and Variation 2 can be compared
-using the prompt versions recorded in the traces.
-
-### Guideline searcher (`search-v4`)
+### Guideline searcher (`search-v3`)
 
 ```text
 Write one to four short search queries for a retailer's routing guidelines.
@@ -205,7 +188,7 @@ Output:
 {"queries":["Customer reports non-delivery for an order recorded as delivered","Draft repeats the customer's date of birth unnecessarily"]}
 ```
 
-### Reply evaluator (`eval-v4`)
+### Reply evaluator (`eval-v3`)
 
 ```text
 Check whether the draft reply agrees with the supplied refund decision,
@@ -251,7 +234,7 @@ Output:
 {"status":"insufficient_information","explanation":"The expected amount is unknown, so the €22 claim cannot be verified."}
 ```
 
-### Risk router (`option-b-v4`)
+### Risk router (`option-b-v3`)
 
 ```text
 You are a risk assessor in an online retailer's customer service system.
@@ -311,13 +294,8 @@ Output:
 {"action":"NEEDS_REVIEW","risk_category":"PII","confidence":0.9,"justification":"The draft repeats an unnecessary home address, which requires review under DEMO-02."}
 ```
 
-## Variation 3 (active)
 
-This configuration uses the exact Variation 1 instructions followed by the same
-worked examples in the same order as Variation 2. Compare it with Variation 1
-to measure what the examples add to the revised instructions.
-
-### Guideline searcher (`search-v5`)
+### Guideline searcher (`search-v4`)
 
 ```text
 ## Task
@@ -354,7 +332,7 @@ Output:
 {"queries":["Customer reports non-delivery for an order recorded as delivered","Draft repeats the customer's date of birth unnecessarily"]}
 ```
 
-### Reply evaluator (`eval-v5`)
+### Reply evaluator (`eval-v4`)
 
 ```text
 ## Task
@@ -409,7 +387,7 @@ Output:
 {"status":"insufficient_information","explanation":"The expected amount is unknown, so the €22 claim cannot be verified."}
 ```
 
-### Risk router (`option-b-v5`)
+### Risk router (`option-b-v4`)
 
 ```text
 ## Task
