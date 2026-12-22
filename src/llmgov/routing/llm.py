@@ -18,17 +18,12 @@ from ..schemas import (
     RoutingDecision,
 )
 from .base import stage_failure
+from .decision import DecisionClient
 from .evaluator import ReplyEvaluator
+from .prompt_variations import DEFAULT_VARIATION, PromptVariation
 from .prompts import OPTION_B_SYSTEM_PROMPT, PROMPT_VERSION, SYSTEM_PROMPT, build_user_prompt
 from .retrieval import DEFAULT_K, GuidelineIndex, case_probes
 from .searcher import GuidelineSearcher
-from .startlux import (
-    ROUTE_QUESTION,
-    STARTLUX_CONTROLS,
-    STARTLUX_MODEL,
-    STARTLUX_PROMPT_VERSION,
-    StartLuxClient,
-)
 
 DEFAULT_HOST = "http://localhost:11434"
 DEFAULT_ROUTER_MAX_TOKENS = 400
@@ -64,16 +59,17 @@ class LlmRouter:
         host: str = DEFAULT_HOST,
         evaluator: ReplyEvaluator | None = None,
         max_tokens: int = DEFAULT_ROUTER_MAX_TOKENS,
-        startlux: StartLuxClient | None = None,
+        decision_client: DecisionClient | None = None,
+        prompt_variation: PromptVariation | None = None,
     ) -> None:
         if evaluator is not None and (mode is not Mode.RAG or index is None):
             raise ValueError("Option B requires RAG with a guideline index")
-        if startlux is not None and evaluator is None:
-            raise ValueError("StartLux requires the multi-agent router")
+        if decision_client is not None and evaluator is None:
+            raise ValueError("Specialist decision models require the multi-agent router")
         self.mode = mode
         self.model_name = model_name
-        self.router_model_name = STARTLUX_MODEL if startlux is not None else model_name
-        self.startlux = startlux
+        self.router_model_name = decision_client.model_name if decision_client else model_name
+        self.decision_client = decision_client
         self.guideline_corpus_version = guideline_corpus_version
         self.guidelines = guidelines
         self.index = index
@@ -85,14 +81,26 @@ class LlmRouter:
         self.seed = seed
         self.think = think
         self.evaluator = evaluator
+        self.option_b_system_prompt = OPTION_B_SYSTEM_PROMPT
+        search_prompt_options = {}
+        option_b_prompt_version = OPTION_B_PROMPT_VERSION
+        if prompt_variation is not None:
+            search_prompt_options = {
+                "system_prompt": prompt_variation.searcher,
+                "prompt_version": f"search-v{prompt_variation.revision}",
+            }
+            option_b_prompt_version = f"option-b-v{prompt_variation.revision}"
+            self.option_b_system_prompt = prompt_variation.router
         self.searcher = (
-            GuidelineSearcher(index, model_name=model_name, seed=seed, host=host)
+            GuidelineSearcher(
+                index, model_name=model_name, seed=seed, host=host, **search_prompt_options
+            )
             if evaluator is not None and index is not None
             else None
         )
         self.architecture = "option-b" if evaluator is not None else "baseline"
         self.prompt_version = (
-            OPTION_B_PROMPT_VERSION if evaluator is not None else PROMPT_VERSION
+            option_b_prompt_version if evaluator is not None else PROMPT_VERSION
         )
         self.client = ollama.Client(host=host)
         self.model_params = {
@@ -103,9 +111,13 @@ class LlmRouter:
         }
         if think is not None:
             self.model_params["think"] = think
-        if startlux is not None:
-            self.prompt_version = STARTLUX_PROMPT_VERSION
-            self.model_params = {"question": ROUTE_QUESTION, **STARTLUX_CONTROLS}
+        if decision_client is not None:
+            self.prompt_version = decision_client.prompt_version
+            self.model_params = dict(decision_client.model_params)
+        if evaluator is not None:
+            self.model_params["prompt_variation"] = (
+                prompt_variation.name if prompt_variation else DEFAULT_VARIATION
+            )
         # Read by the runner after route() to fill in the trace.
         self.last_usage: dict[str, int] = {}
         self.last_masked: list[str] = []
@@ -163,14 +175,14 @@ class LlmRouter:
         system_prompt = SYSTEM_PROMPT
         if finding is not None:
             prompt += "\n\nREPLY EVALUATION:\n" + finding.model_dump_json()
-            system_prompt = OPTION_B_SYSTEM_PROMPT
+            system_prompt = self.option_b_system_prompt
         self.last_prompt = prompt
 
         extra = {} if self.think is None else {"think": self.think}
         started = time.perf_counter()
         try:
-            if self.startlux is not None:
-                decision, self.last_usage = self.startlux.route(prompt)
+            if self.decision_client is not None:
+                decision, self.last_usage = self.decision_client.route(prompt)
                 decision.retrieved_guidelines = retrieved
                 return decision
             response = self.client.chat(
@@ -183,7 +195,7 @@ class LlmRouter:
                 options={
                     key: value
                     for key, value in self.model_params.items()
-                    if key != "think"
+                    if key not in {"think", "prompt_variation"}
                 },
                 logprobs=True,
                 top_logprobs=TOP_LOGPROBS,

@@ -64,7 +64,8 @@ a reply is safe to send is a judgement call, and that part is the LLM's job.
 
 The [component diagram](docs/diagrams/component-diagram.svg) shows
 how the baseline system fits together. The [sequence diagram](docs/diagrams/sequence.svg)
-shows what happens step by step when a case runs from the web interface.
+follows a multi-agent run from the command line and shows how the searcher and
+evaluator pass their results to the router.
 
 If the system finds no matching order, the policy engine asks the customer
 for the order number.
@@ -138,10 +139,10 @@ records and `metrics.json` for the scores. The traces record the settings and
 model builds used. When the searcher and evaluator are enabled, the traces also
 show their outputs, timing, and token use.
 
-### Trying StartLux as the router
+### Trying a specialist router
 
-Qwen is the default. StartLux-Decision v1.1 4B Instant is an optional router for
-the multi-agent run. It gives a choice and probabilities for `AUTO_SEND` and
+Qwen is the default. StartLux-Decision v1.1 4B Instant and Kev-0.8B are optional
+routers for the multi-agent run. They choose between `AUTO_SEND` and
 `NEEDS_REVIEW`. Ollama still handles the other model calls.
 
 Start llama.cpp and the StartLux decision server on port `8090`. The local
@@ -153,14 +154,23 @@ environment as `startlux-decide` so it can load the chat template.
 uv run llmgov run --mode rag --architecture option-b --top-k 10 --drafts data/drafts/v1.yaml --router-model startlux
 ```
 
+For Kev, start llama.cpp on port `8082`, then run the cases from another terminal.
+[Kev model files](https://huggingface.co/ggml-org/Kev-0.8B-GGUF)
+
+```bash
+llama-server -hf ggml-org/Kev-0.8B-GGUF:BF16 --host 127.0.0.1 --port 8082 -c 4096 -np 1
+uv run llmgov run --mode rag --architecture option-b --top-k 10 --drafts data/drafts/v1.yaml --router-model kev
+```
+
 To compare just the final routers, use `replay-router` with the `traces.jsonl`
-from a saved Qwen multi-agent run. This gives StartLux the same inputs Qwen saw.
-Replace `RUN_FOLDER` with the folder name under `runs/`.
+from a saved Qwen Variation 3 run. This gives both specialist models the same
+case, draft, guidelines, and evaluator finding that Qwen saw. Replace
+`RUN_FOLDER` with the folder name under `runs/`.
 
 ```bash
 uv run llmgov replay-router --traces runs/RUN_FOLDER/traces.jsonl --router-model startlux
+uv run llmgov replay-router --traces runs/RUN_FOLDER/traces.jsonl --router-model kev
 ```
-
 
 ## The interface
 

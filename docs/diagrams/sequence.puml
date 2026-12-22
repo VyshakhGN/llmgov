@@ -1,66 +1,56 @@
 @startuml sequence
 skinparam shadowing false
 skinparam defaultTextAlignment center
-skinparam ParticipantPadding 10
+skinparam ParticipantPadding 12
 skinparam ParticipantBackgroundColor #F1F1F1
-skinparam DatabaseBackgroundColor #F1F1F1
 hide footbox
-title sd Refund case run
+title Multi-agent routing for a refund case
 
-participant "Refund case UI" as UI <<frontend>>
-participant "FastAPI\nOrchestrator" as ORCH <<REST API>>
-participant "Order number\nextractor" as EXT <<LLM service>> #DDEBF7
-database "Order &\ncustomer DB" as DB <<database>>
-participant "Backend policy\nengine" as POL <<service>>
-participant "Draft response\ngenerator" as DRAFT <<LLM service>> #DDEBF7
-participant "Routing decision\nengine" as ROUTE <<decision service>> #DDEBF7
-participant "Guideline\nretriever" as RET <<retrieval service>>
-participant "LLM Service" as LLM <<AI service>> #DDEBF7
-database "Routing logs" as LOGS <<log store>>
+participant "Experiment\nCLI" as CLI
+participant "Pipeline\nRunner" as RUN
+participant "Risk\nRouter" as ROUTE #DDEBF7
+participant "Guideline\nSearcher" as SEARCH #DDEBF7
+participant "Guideline\nRetriever" as RET
+participant "Reply\nEvaluator" as EVAL #DDEBF7
+participant "Policy\nEngine" as POL
 
-autonumber "<b>0:"
+CLI -> CLI : Load cases, orders\nand settings
+CLI -> RUN : Run selected cases
+activate RUN
 
-UI -> ORCH : run_start(mode, top_k, case_ids)
-activate ORCH
+loop For each selected case
+  RUN -> RUN : Extract order ID\nand look up facts
+  RUN -> POL : Apply refund rules to order facts
+  POL --> RUN : Refund decision
+  RUN -> RUN : Load saved draft\nor generate reply
 
-ORCH -> DB : load_orders(path, customers)
-DB --> ORCH : orders
-
-loop for each selected case
-
-  ORCH -> EXT : extract(message)
-  activate EXT
-  EXT -> LLM : chat(prompt)
-  LLM --> EXT : response
-  EXT --> ORCH : order_id
-  deactivate EXT
-
-  ORCH -> ORCH : orders.get(order_id)
-
-  ORCH -> POL : decide(facts)
-  POL --> ORCH : decision
-
-  ORCH -> DRAFT : write(case)
-  activate DRAFT
-  DRAFT -> LLM : chat(prompt)
-  LLM --> DRAFT : response
-  DRAFT --> ORCH : draft
-  deactivate DRAFT
-
-  ORCH -> ROUTE : route(case, risk_signals)
+  RUN -> ROUTE : Route case and draft
   activate ROUTE
-  group opt <U+2007><U+2007><U+2007>[RAG mode]
-    ROUTE -> RET : search_many(queries, k)
-    RET --> ROUTE : top k guidelines
-  end
-  ROUTE -> LLM : chat(prompt)
-  LLM --> ROUTE : response
-  ROUTE --> ORCH : RoutingDecision
-  deactivate ROUTE
+  ROUTE -> ROUTE : Mask personal data
 
+  ROUTE -> SEARCH : Find guidelines for\nthe case and draft
+  activate SEARCH
+  SEARCH -> SEARCH : Write search queries
+  SEARCH -> RET : Search using the queries
+  RET --> SEARCH : Best matches
+  SEARCH --> ROUTE : Retrieved guidelines
+  deactivate SEARCH
+
+  ROUTE -> EVAL : Check draft against order facts
+  activate EVAL
+  EVAL -> POL : Apply refund rules\nand calculate amount
+  POL --> EVAL : Decision, amount and reason
+  EVAL -> EVAL : Compare draft with\nrefund decision and facts
+  EVAL --> ROUTE : Draft check and explanation
+  deactivate EVAL
+
+  ROUTE -> ROUTE : Decide using the case, draft,\nguidelines and draft check
+  ROUTE --> RUN : AUTO_SEND or\nNEEDS_REVIEW
+  deactivate ROUTE
+  RUN -> RUN : Build case record
 end
 
-ORCH -> LOGS : write_traces(traces, path)
-ORCH --> UI : DONE /runs/{run_id}
-deactivate ORCH
+RUN --> CLI : Case records
+deactivate RUN
+CLI -> CLI : Score decisions and\nsave run results
 @enduml

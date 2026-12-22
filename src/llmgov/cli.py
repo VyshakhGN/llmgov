@@ -23,9 +23,15 @@ from .loading import (
 from .policy import PolicyEngine, load_policy
 from .routing import LlmRouter, ReplyEvaluator, check_available
 from .routing.base import Router
+from .routing.decision import KEV_DEFAULT_URL, STARTLUX_DEFAULT_URL, DecisionClient
 from .routing.llm import DEFAULT_ROUTER_MAX_TOKENS
+from .routing.prompt_variations import (
+    DEFAULT_VARIATION,
+    PROMPT_VARIATIONS,
+    PromptVariation,
+    load_prompt_variation,
+)
 from .routing.retrieval import DEFAULT_EMBED_MODEL, DEFAULT_K, GuidelineIndex
-from .routing.startlux import STARTLUX_DEFAULT_URL, StartLuxClient
 from .schemas import Mode
 
 DEFAULT_GUIDELINES = Path("data/guidelines/v2/returns-escalation-policy.pdf")
@@ -46,12 +52,13 @@ def build_router(
     *,
     option_b_policy: PolicyEngine | None = None,
     router_max_tokens: int = DEFAULT_ROUTER_MAX_TOKENS,
-    startlux: StartLuxClient | None = None,
+    decision_client: DecisionClient | None = None,
+    prompt_variation: PromptVariation | None = None,
 ) -> Router:
     if option_b_policy is not None and mode != "rag":
         raise ValueError("Option B requires RAG")
-    if startlux is not None and option_b_policy is None:
-        raise ValueError("StartLux requires the multi-agent router")
+    if decision_client is not None and option_b_policy is None:
+        raise ValueError("Specialist decision models require the multi-agent router")
     corpus = load_guidelines(guidelines_path)
 
     if mode == "prompt_only":
@@ -79,6 +86,12 @@ def build_router(
         check_available(model)
         check_available(DEFAULT_EMBED_MODEL)
         print(f"indexing {len(corpus.guidelines)} guidelines...")
+        evaluation_prompt_options = {}
+        if prompt_variation is not None:
+            evaluation_prompt_options = {
+                "system_prompt": prompt_variation.evaluator,
+                "prompt_version": f"eval-v{prompt_variation.revision}",
+            }
         return LlmRouter(
             mode=Mode.RAG,
             model_name=model,
@@ -87,15 +100,29 @@ def build_router(
             top_k=top_k,
             think=think,
             evaluator=(
-                ReplyEvaluator(model_name=model, policy=option_b_policy)
+                ReplyEvaluator(
+                    model_name=model, policy=option_b_policy, **evaluation_prompt_options
+                )
                 if option_b_policy is not None
                 else None
             ),
             max_tokens=router_max_tokens,
-            startlux=startlux,
+            decision_client=decision_client,
+            prompt_variation=prompt_variation,
         )
 
     raise SystemExit(f"mode not implemented yet: {mode}")
+
+
+def add_router_arguments(parser: argparse.ArgumentParser, help_text: str) -> None:
+    parser.add_argument(
+        "--router-model",
+        choices=("qwen", "startlux", "kev"),
+        default="qwen",
+        help=help_text,
+    )
+    parser.add_argument("--startlux-url", default=STARTLUX_DEFAULT_URL, help="StartLux server URL")
+    parser.add_argument("--kev-url", default=KEV_DEFAULT_URL, help="Kev server URL")
 
 
 def main() -> None:
@@ -113,13 +140,13 @@ def main() -> None:
     run.add_argument(
         "--model", default=DEFAULT_MODEL, help="ollama model, LLM modes only"
     )
+    add_router_arguments(run, "model for the final routing decision")
     run.add_argument(
-        "--router-model",
-        choices=("qwen", "startlux"),
-        default="qwen",
-        help="use the Ollama model or StartLux for the final routing decision",
+        "--prompt-variation",
+        choices=PROMPT_VARIATIONS,
+        default=DEFAULT_VARIATION,
+        help="prompt setup for the multi-agent run",
     )
-    run.add_argument("--startlux-url", default=STARTLUX_DEFAULT_URL, help="StartLux server URL")
     run.add_argument(
         "--think",
         action="store_true",
@@ -157,30 +184,28 @@ def main() -> None:
 
     replay = sub.add_parser("replay-router", help="compare routers on saved case inputs")
     replay.add_argument("--traces", required=True, type=Path, help="saved Qwen traces.jsonl")
-    replay.add_argument(
-        "--router-model",
-        choices=("qwen", "startlux"),
-        default="qwen",
-        help="show saved Qwen results or run StartLux on the same inputs",
-    )
-    replay.add_argument("--startlux-url", default=STARTLUX_DEFAULT_URL)
+    add_router_arguments(replay, "show saved Qwen results or run a specialist on the same inputs")
     replay.add_argument("--runs-dir", type=Path, default=RUNS_DIR)
 
     args = parser.parse_args()
+    decision_url = {"startlux": args.startlux_url, "kev": args.kev_url}.get(args.router_model)
     if args.command == "replay-router":
         try:
-            replay_router(args.traces, args.router_model, args.startlux_url, args.runs_dir)
+            replay_router(args.traces, args.router_model, decision_url, args.runs_dir)
         except (OSError, ValueError, RuntimeError) as exc:
             replay.error(str(exc))
         return
 
     option_b = args.architecture == "option-b"
-    use_startlux = args.router_model == "startlux"
     if option_b and args.mode != "rag":
         run.error("--architecture option-b requires --mode rag")
-    if use_startlux and not option_b:
-        run.error("--router-model startlux requires --architecture option-b")
-    if use_startlux and (args.think or args.router_max_tokens != DEFAULT_ROUTER_MAX_TOKENS):
+    if not option_b and args.prompt_variation != DEFAULT_VARIATION:
+        run.error("--prompt-variation requires --architecture option-b")
+    if decision_url is not None and not option_b:
+        run.error(f"--router-model {args.router_model} requires --architecture option-b")
+    if decision_url is not None and (
+        args.think or args.router_max_tokens != DEFAULT_ROUTER_MAX_TOKENS
+    ):
         run.error("--think and --router-max-tokens apply to the Ollama router")
     if args.top_k < 1 or args.router_max_tokens < 1:
         run.error("--top-k and --router-max-tokens must be positive")
@@ -204,14 +229,23 @@ def main() -> None:
         draft_metadata["path"] = args.drafts.as_posix()
 
     run_name = f"{args.mode}-option-b" if option_b else args.mode
-    if use_startlux:
-        run_name += "-startlux"
+    prompt_variation = load_prompt_variation(args.prompt_variation)
+    if prompt_variation is not None:
+        run_name += f"-{prompt_variation.name}"
+    if decision_url is not None:
+        run_name += f"-{args.router_model}"
     run_id = new_run_id(run_name, args.runs_dir)
 
-    with (StartLuxClient(args.startlux_url) if use_startlux else nullcontext()) as startlux:
-        if startlux is not None:
+    with (
+        DecisionClient(
+            decision_url, backend=args.router_model, prompt_variation=prompt_variation
+        )
+        if decision_url is not None
+        else nullcontext()
+    ) as decision_client:
+        if decision_client is not None:
             try:
-                startlux.check_available()
+                decision_client.check_available()
             except RuntimeError as exc:
                 run.error(str(exc))
         router = build_router(
@@ -222,7 +256,8 @@ def main() -> None:
             args.top_k,
             option_b_policy=policy if option_b else None,
             router_max_tokens=args.router_max_tokens,
-            startlux=startlux,
+            decision_client=decision_client,
+            prompt_variation=prompt_variation,
         )
         drafter = Drafter(model_name=args.model, policy=policy)
         extractor = None if args.no_extract else OrderExtractor(model_name=args.model)
@@ -246,7 +281,9 @@ def main() -> None:
     )
 
     label = f"{args.mode} (Option B)" if option_b else args.mode
-    print(format_report(metrics, f"{label}, StartLux router" if use_startlux else label))
+    if decision_client is not None:
+        label = f"{label}, {decision_client.label} router"
+    print(format_report(metrics, label))
     print(f"\nwritten to {out}")
 
 

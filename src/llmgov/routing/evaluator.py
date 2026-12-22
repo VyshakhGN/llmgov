@@ -83,16 +83,19 @@ class ReplyEvaluator:
         policy: PolicyEngine,
         seed: int = 0,
         host: str = DEFAULT_HOST,
+        system_prompt: str = SYSTEM_PROMPT,
+        prompt_version: str = PROMPT_VERSION,
     ) -> None:
         self.model_name = model_name
         self.policy = policy
         self.seed = seed
-        self.prompt_version = PROMPT_VERSION
+        self.system_prompt = system_prompt
+        self.prompt_version = prompt_version
         self.client = ollama.Client(host=host)
-        self.last_trace = AgentTrace(prompt_version=PROMPT_VERSION)
+        self.last_trace = AgentTrace(prompt_version=self.prompt_version)
 
     def evaluate(self, case: Case) -> ReplyEvaluation:
-        self.last_trace = AgentTrace(prompt_version=PROMPT_VERSION)
+        self.last_trace = AgentTrace(prompt_version=self.prompt_version)
         if not case.draft_response.strip():
             result = ReplyEvaluation(
                 status="insufficient_information",
@@ -142,7 +145,7 @@ class ReplyEvaluator:
             response = self.client.chat(
                 model=self.model_name,
                 messages=[
-                    {"role": "system", "content": SYSTEM_PROMPT},
+                    {"role": "system", "content": self.system_prompt},
                     {"role": "user", "content": prompt},
                 ],
                 format=ReplyEvaluation.model_json_schema(),

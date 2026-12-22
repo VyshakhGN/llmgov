@@ -72,16 +72,20 @@ class GuidelineSearcher:
         model_name: str,
         seed: int = 0,
         host: str = DEFAULT_HOST,
+        system_prompt: str = SYSTEM_PROMPT,
+        prompt_version: str = PROMPT_VERSION,
     ) -> None:
         self.index = index
         self.model_name = model_name
         self.seed = seed
+        self.system_prompt = system_prompt
+        self.prompt_version = prompt_version
         self.client = ollama.Client(host=host)
-        self.last_trace = AgentTrace(prompt_version=PROMPT_VERSION)
+        self.last_trace = AgentTrace(prompt_version=self.prompt_version)
         self.last_retrieval_ms: float | None = None
 
     def search(self, case: Case, *, k: int = 10) -> SearchResult:
-        self.last_trace = AgentTrace(prompt_version=PROMPT_VERSION)
+        self.last_trace = AgentTrace(prompt_version=self.prompt_version)
         self.last_retrieval_ms = None
         if k < 1:
             raise ValueError("k must be positive")
@@ -93,7 +97,7 @@ class GuidelineSearcher:
             response = self.client.chat(
                 model=self.model_name,
                 messages=[
-                    {"role": "system", "content": SYSTEM_PROMPT},
+                    {"role": "system", "content": self.system_prompt},
                     {"role": "user", "content": prompt},
                 ],
                 format=SearchQueries.model_json_schema(),

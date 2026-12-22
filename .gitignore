@@ -15,6 +15,10 @@ wheels/
 runs/
 THESIS_NOTES.md
 CURRENT_STATE.md
+/docs/multi-agent-prompt-results.md
+/tools/colab_prompt_comparison.ipynb
+/tools/colab_router_comparison.ipynb
+/tools/colab_runtime.py
 
 # IDE
 .idea/
