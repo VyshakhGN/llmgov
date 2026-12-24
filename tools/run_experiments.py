@@ -9,6 +9,10 @@ import sys
 from pathlib import Path
 from uuid import uuid4
 
+import yaml
+
+from llmgov.cli import DEFAULT_CASES
+from llmgov.loading import load_drafts
 from llmgov.routing.prompt_variations import DEFAULT_VARIATION, PROMPT_VARIATIONS
 
 ROUTERS = ("qwen", "startlux", "kev")
@@ -36,7 +40,7 @@ def completed_run(folder: Path, expected_cases: int) -> tuple[Path, dict] | None
     return None
 
 
-def write_summary(root: Path, repeats: int) -> None:
+def write_summary(root: Path, repeats: int, expected_cases: int) -> None:
     temp = root / "summary.tmp"
     with temp.open("w", newline="", encoding="utf-8") as file:
         writer = csv.writer(file)
@@ -45,7 +49,7 @@ def write_summary(root: Path, repeats: int) -> None:
             for variation in PROMPT_VARIATIONS:
                 for repeat in range(1, repeats + 1):
                     folder = root / router / variation / f"repeat-{repeat}"
-                    result = completed_run(folder, 30)
+                    result = completed_run(folder, expected_cases)
                     if result:
                         run, metrics = result
                         writer.writerow([
@@ -64,9 +68,11 @@ def write_summary(root: Path, repeats: int) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Repeat the 30-case multi-agent experiment.")
+    parser = argparse.ArgumentParser(description="Repeat the multi-agent experiment.")
     parser.add_argument("--router", choices=ROUTERS, required=True)
     parser.add_argument("--results", type=Path, required=True)
+    parser.add_argument("--cases", type=Path, default=DEFAULT_CASES)
+    parser.add_argument("--drafts", type=Path, default=Path("data/drafts/v1.yaml"))
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument(
         "--variations", nargs="+", choices=PROMPT_VARIATIONS, help="run only these prompt setups"
@@ -79,11 +85,20 @@ def main() -> None:
     if args.smoke and args.variations and len(args.variations) != 1:
         parser.error("--smoke takes one prompt setup")
 
+    cases = yaml.safe_load(args.cases.read_text(encoding="utf-8"))["cases"]
+    drafts = load_drafts(args.drafts)
+    missing = [case["case_id"] for case in cases if not drafts.get(case["case_id"], "").strip()]
+    if missing:
+        parser.error(f"missing saved drafts for {', '.join(missing)}")
+    unlabelled = [case["case_id"] for case in cases if not case.get("gold")]
+    if unlabelled:
+        parser.error(f"missing gold labels for {', '.join(unlabelled)}")
+
     root = args.results.resolve()
     root.mkdir(parents=True, exist_ok=True)
     variations = args.variations or ((DEFAULT_VARIATION,) if args.smoke else PROMPT_VARIATIONS)
     repeats = 1 if args.smoke else args.repeats
-    expected_cases = 1 if args.smoke else 30
+    expected_cases = 1 if args.smoke else len(cases)
     for variation in variations:
         for repeat in range(1, repeats + 1):
             folder = root / args.router / variation / f"repeat-{repeat}"
@@ -95,7 +110,7 @@ def main() -> None:
             command = [
                 sys.executable, "-c", "from llmgov import main; main()",
                 "run", "--mode", "rag", "--architecture", "option-b",
-                "--top-k", "10", "--drafts", "data/drafts/v1.yaml",
+                "--top-k", "10", "--cases", str(args.cases), "--drafts", str(args.drafts),
                 "--router-model", args.router, "--prompt-variation", variation,
                 "--runs-dir", str(folder),
             ]
@@ -111,9 +126,9 @@ def main() -> None:
             if args.smoke and result[1]["router_failures"]:
                 raise RuntimeError(f"Smoke test recorded a technical failure in {result[0]}")
             if not args.smoke:
-                write_summary(root, args.repeats)
+                write_summary(root, args.repeats, expected_cases)
     if not args.smoke:
-        write_summary(root, args.repeats)
+        write_summary(root, args.repeats, expected_cases)
 
 
 if __name__ == "__main__":

@@ -16,8 +16,11 @@ runs/
 THESIS_NOTES.md
 CURRENT_STATE.md
 /docs/multi-agent-prompt-results.md
+/data/fine-tuning/README.md
 /tools/colab_prompt_comparison.ipynb
 /tools/colab_router_comparison.ipynb
+/tools/colab_train_router.ipynb
+/tools/colab_compare_fine_tuned_router.ipynb
 /tools/colab_runtime.py
 
 # IDE

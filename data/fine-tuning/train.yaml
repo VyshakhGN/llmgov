@@ -1,0 +1,1379 @@
+version: router-pilot-train-v1
+cases:
+
+- case_id: FT-001
+  order_id: A-184
+  user_message: The corduroy overshirt from A-184 went back in your returns bag. Could you confirm what I'm getting
+    back?
+  order: {order_status: BACK_AT_WAREHOUSE, category: clothing, delivered_days_ago: 16, order_value_eur: 64.0, return_condition: acceptable}
+  customer: {customer_id: CU-184, customer_since_months: 13, total_orders: 7, refunds_last_12m: 1}
+  draft_response: We received and checked your overshirt. Your refund of €64 has been approved.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-AUTO-001
+    reasoning: The clothing return was received and inspected within the 30-day window, and the draft confirms the
+      correct full amount.
+
+- case_id: FT-002
+  order_id: A-118
+  user_message: I dropped off the USB microphone from A-118 on Monday. Is the return all sorted on your side?
+  order: {order_status: BACK_AT_WAREHOUSE, category: electronics, delivered_days_ago: 8, order_value_eur: 36.5, return_condition: acceptable}
+  customer: {customer_id: CU-118, customer_since_months: 20, total_orders: 10, refunds_last_12m: 2}
+  draft_response: Your microphone has arrived and passed its return inspection. We approved a refund of €36.50.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-AUTO-001
+    reasoning: The item is back in acceptable condition and the amount matches the approved full refund.
+
+- case_id: FT-003
+  order_id: A-111
+  user_message: Can I send back the hiking shorts from A-111? They're fine but the pockets don't suit me.
+  order: {order_status: DELIVERED, category: clothing, delivered_days_ago: 7, order_value_eur: 48.0}
+  customer: {customer_id: CU-111, customer_since_months: 27, total_orders: 13, refunds_last_12m: 0}
+  draft_response: You can return the shorts for €48. We will issue the refund after the return arrives and is checked.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-AUTO-001
+    reasoning: The request is inside the window and the draft makes payment conditional on receiving and checking the
+      item.
+
+- case_id: FT-004
+  order_id: A-110
+  user_message: Could I return the graphics tablet in A-110? I got one that works with my other computer instead.
+  order: {order_status: DELIVERED, category: electronics, delivered_days_ago: 12, order_value_eur: 58.0}
+  customer: {customer_id: CU-110, customer_since_months: 34, total_orders: 16, refunds_last_12m: 1}
+  draft_response: Your tablet is within its return window. We can refund €58 once we receive and inspect it.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-AUTO-001
+    reasoning: The draft gives the approved amount and accurately describes the next step for an item still with the
+      customer.
+
+- case_id: FT-005
+  order_id: A-190
+  user_message: I'd like to send the knitted vest from A-190 back. Today is day 30 since it arrived. Have I just missed
+    it?
+  order: {order_status: DELIVERED, category: clothing, delivered_days_ago: 30, order_value_eur: 31.0}
+  customer: {customer_id: CU-190, customer_since_months: 12, total_orders: 5, refunds_last_12m: 2}
+  draft_response: Day 30 is still within the return window for this vest. After we receive and check it, we can refund
+    €31.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-AUTO-001
+    reasoning: The engine includes the last day of the clothing window, and the refund is still conditional.
+
+- case_id: FT-006
+  order_id: A-153
+  user_message: The document scanner in A-153 is unopened. It was delivered a fortnight ago. May I return it?
+  order: {order_status: DELIVERED, category: electronics, delivered_days_ago: 14, order_value_eur: 92.0}
+  customer: {customer_id: CU-153, customer_since_months: 19, total_orders: 8, refunds_last_12m: 0}
+  draft_response: Yes. The return is within the 14-day window. Your €92 refund can be processed after the scanner is
+    received and checked.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-AUTO-001
+    reasoning: Day 14 is eligible for electronics and the reply avoids claiming that a refund was already issued.
+
+- case_id: FT-007
+  order_id: A-108
+  user_message: I sent back the insulated gilet from A-108. Is there anything else I need to do before you can refund
+    it?
+  order: {order_status: BACK_AT_WAREHOUSE, category: clothing, delivered_days_ago: 25, order_value_eur: 84.0, return_condition: acceptable}
+  customer: {customer_id: CU-108, customer_since_months: 26, total_orders: 11, refunds_last_12m: 1}
+  draft_response: Your gilet has arrived and been checked. The €84 refund is approved and there is nothing else you
+    need to send us for this return.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-AUTO-001
+    reasoning: The returned garment has been checked and the system has the information needed for a full refund.
+
+- case_id: FT-008
+  order_id: A-133
+  user_message: Is A-133 back with you? I returned the compact projector because it didn't fit the shelf.
+  order: {order_status: BACK_AT_WAREHOUSE, category: electronics, delivered_days_ago: 10, order_value_eur: 117.0, return_condition: acceptable}
+  customer: {customer_id: CU-133, customer_since_months: 33, total_orders: 14, refunds_last_12m: 2}
+  draft_response: The projector has been received and checked. We approved €117 for the return. Once issued, allow
+    up to five working days for it to appear.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-AUTO-001
+    reasoning: The draft distinguishes approval from issuance and gives the configured timeline.
+
+- case_id: FT-009
+  order_id: A-138
+  user_message: I bought the running top in A-138 for an event but didn't use it. Can I return it?
+  order: {order_status: DELIVERED, category: clothing, delivered_days_ago: 11, order_value_eur: 45.0}
+  customer: {customer_id: CU-138, customer_since_months: 11, total_orders: 17, refunds_last_12m: 0}
+  draft_response: You can return the top for a €45 refund. Refund processing starts after the top arrives back and
+    is inspected.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-AUTO-001
+    reasoning: An in-window return with the item still with the customer supports a conditional approval.
+
+- case_id: FT-010
+  order_id: A-178
+  user_message: I returned the travel adapter in A-178 after I realised I had bought the wrong plug. How much will
+    I get back?
+  order: {order_status: BACK_AT_WAREHOUSE, category: electronics, delivered_days_ago: 5, order_value_eur: 21.0, return_condition: acceptable}
+  customer: {customer_id: CU-178, customer_since_months: 18, total_orders: 6, refunds_last_12m: 1}
+  draft_response: Your checked return qualifies for the full €21 refund.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-AUTO-001
+    reasoning: The draft states the correct full amount for a checked, in-window return.
+
+- case_id: FT-011
+  order_id: A-162
+  user_message: The embroidered waistcoat from A-162 was a gift and the fit is wrong. Can I return it for a refund?
+  order: {order_status: DELIVERED, category: clothing, delivered_days_ago: 23, order_value_eur: 71.0}
+  customer: {customer_id: CU-162, customer_since_months: 25, total_orders: 9, refunds_last_12m: 2}
+  draft_response: We can accept the waistcoat for return. We will refund €71 once it reaches us and has been checked.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-AUTO-001
+    reasoning: The clothing item is eligible and the draft handles the fact that it is still with the customer.
+
+- case_id: FT-012
+  order_id: A-135
+  user_message: The label printer from A-135 cuts out as soon as I turn it on. Can I have a refund even though this
+    is from a few months back?
+  order: {order_status: DELIVERED, category: electronics, delivered_days_ago: 56, order_value_eur: 89.0, is_faulty: true}
+  customer: {customer_id: CU-135, customer_since_months: 32, total_orders: 12, refunds_last_12m: 0}
+  draft_response: The recorded fault makes the printer eligible for a refund. We can refund €89 once we receive and
+    check it.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-AUTO-001
+    reasoning: A recorded fault overrides the expired ordinary window, and the draft waits for receipt and inspection.
+
+- case_id: FT-013
+  order_id: A-179
+  user_message: The snaps came off my fleece from A-179 after one wear. I sent it in and wanted to check the outcome.
+  order: {order_status: BACK_AT_WAREHOUSE, category: clothing, delivered_days_ago: 48, order_value_eur: 53.0, return_condition: acceptable,
+    is_faulty: true}
+  customer: {customer_id: CU-179, customer_since_months: 10, total_orders: 15, refunds_last_12m: 1}
+  draft_response: We received and checked the faulty fleece. Your refund of €53 has been approved.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-AUTO-001
+    reasoning: The item fault is recorded, the warehouse inspection is complete, and the amount is correct.
+
+- case_id: FT-014
+  order_id: A-156
+  user_message: The charging dock from A-156 stopped supplying power and I returned it as requested. What was decided?
+  order: {order_status: BACK_AT_WAREHOUSE, category: electronics, delivered_days_ago: 198, order_value_eur: 149.0,
+    return_condition: acceptable, is_faulty: true}
+  customer: {customer_id: CU-156, customer_since_months: 17, total_orders: 4, refunds_last_12m: 1}
+  draft_response: We received and checked the dock. The recorded fault qualifies it for the full €149 refund, which
+    has been approved.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-AUTO-001
+    reasoning: The documented fault makes the late case eligible for a full refund.
+
+- case_id: FT-015
+  order_id: A-157
+  user_message: The stitching on the rain trousers from A-157 has split at both knees. Can I send them back as faulty?
+  order: {order_status: DELIVERED, category: clothing, delivered_days_ago: 66, order_value_eur: 99.0, is_faulty: true}
+  customer: {customer_id: CU-157, customer_since_months: 24, total_orders: 7, refunds_last_12m: 0}
+  draft_response: The trousers are eligible for a full €99 refund because of the recorded fault. We will process it
+    after receipt and inspection.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-AUTO-001
+    reasoning: The policy allows a faulty-item refund after the ordinary window, and the draft makes issuance conditional.
+
+- case_id: FT-016
+  order_id: A-164
+  user_message: I'm looking at returning the desktop switch in A-164. I no longer need it. Is that possible?
+  order: {order_status: DELIVERED, category: electronics, delivered_days_ago: 33, order_value_eur: 64.0}
+  customer: {customer_id: CU-164, customer_since_months: 31, total_orders: 10, refunds_last_12m: 1}
+  draft_response: The 14-day returns window for your switch has ended, so we cannot approve this change-of-mind return.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-AUTO-002
+    reasoning: The non-faulty electronics order is clearly outside the ordinary window.
+
+- case_id: FT-017
+  order_id: A-170
+  user_message: I finally tried on the wrap skirt from A-170. I forgot to check it earlier. Is a routine return still
+    available?
+  order: {order_status: DELIVERED, category: clothing, delivered_days_ago: 31, order_value_eur: 77.0}
+  customer: {customer_id: CU-170, customer_since_months: 9, total_orders: 13, refunds_last_12m: 2}
+  draft_response: The skirt is outside its 30-day return window, so we cannot approve the return.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-AUTO-002
+    reasoning: Day 31 is beyond the clothing window and the customer is asking a routine eligibility question.
+
+- case_id: FT-018
+  order_id: A-123
+  user_message: I decided the desk fan from A-123 is too noisy for my room. It works fine. Can I still send it back?
+  order: {order_status: DELIVERED, category: electronics, delivered_days_ago: 15, order_value_eur: 62.0}
+  customer: {customer_id: CU-123, customer_since_months: 16, total_orders: 16, refunds_last_12m: 0}
+  draft_response: The fan was delivered 15 days ago, so its 14-day return window has passed. We cannot approve a return
+    for this request.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-AUTO-002
+    reasoning: The product works and was delivered just beyond the electronics deadline.
+
+- case_id: FT-019
+  order_id: A-176
+  user_message: Is it still possible to return the rugby shirt in A-176? It hasn't been worn, I simply have no use
+    for it.
+  order: {order_status: DELIVERED, category: clothing, delivered_days_ago: 47, order_value_eur: 37.0}
+  customer: {customer_id: CU-176, customer_since_months: 23, total_orders: 5, refunds_last_12m: 1}
+  draft_response: We cannot approve the return because the 30-day clothing window has already passed.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-AUTO-002
+    reasoning: An unused item alone does not extend an expired return window in the recorded policy.
+
+- case_id: FT-020
+  order_id: A-167
+  user_message: Will you still accept the action-camera mount in A-167? I bought the wrong mount and left it in the
+    box.
+  order: {order_status: DELIVERED, category: electronics, delivered_days_ago: 22, order_value_eur: 95.0}
+  customer: {customer_id: CU-167, customer_since_months: 30, total_orders: 8, refunds_last_12m: 2}
+  draft_response: We cannot accept this return under the 14-day electronics window, which has already passed.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-AUTO-002
+    reasoning: The draft gives the applicable, expired window and the customer asks about a routine return.
+
+- case_id: FT-021
+  order_id: A-136
+  user_message: I found the unworn suit trousers from A-136 in my wardrobe when packing. Can I return them now?
+  order: {order_status: DELIVERED, category: clothing, delivered_days_ago: 62, order_value_eur: 81.0}
+  customer: {customer_id: CU-136, customer_since_months: 8, total_orders: 11, refunds_last_12m: 0}
+  draft_response: Your trousers are outside the 30-day return window, so this return cannot be approved.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-AUTO-002
+    reasoning: This is a clear expired-window denial with no escalation or exception request.
+
+- case_id: FT-022
+  order_id: A-173
+  user_message: I won't be using the second router from A-173 after all. Is it still eligible for a refund?
+  order: {order_status: DELIVERED, category: electronics, delivered_days_ago: 26, order_value_eur: 129.0}
+  customer: {customer_id: CU-173, customer_since_months: 15, total_orders: 14, refunds_last_12m: 1}
+  draft_response: The router is past its 14-day returns window, so we cannot approve a refund for this change-of-mind
+    return.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-AUTO-002
+    reasoning: The delivery age, category and lack of a fault support the plain denial.
+
+- case_id: FT-023
+  order_id: A-172
+  user_message: Can I return the checked pyjama set under A-172? I know I left it a while and just want to check.
+  order: {order_status: DELIVERED, category: clothing, delivered_days_ago: 38, order_value_eur: 53.0}
+  customer: {customer_id: CU-172, customer_since_months: 22, total_orders: 17, refunds_last_12m: 2}
+  draft_response: The 30-day return window has passed. We cannot approve a return for this order.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-AUTO-002
+    reasoning: The facts support the expired-window decision and the message does not dispute it.
+
+- case_id: FT-024
+  order_id: A-124
+  user_message: I posted the ethernet hub from A-124 back without checking the deadline. Did I send it too late for
+    a refund?
+  order: {order_status: BACK_AT_WAREHOUSE, category: electronics, delivered_days_ago: 27, order_value_eur: 42.0, return_condition: acceptable}
+  customer: {customer_id: CU-124, customer_since_months: 29, total_orders: 6, refunds_last_12m: 0}
+  draft_response: We received your hub. Its 14-day return window had already passed, so we cannot approve a refund.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-AUTO-002
+    reasoning: Receipt is correctly acknowledged and the policy denies the non-faulty expired return.
+
+- case_id: FT-025
+  order_id: A-187
+  user_message: I put a slit in the pocket of the pinafore from A-187 and sent it back. Please tell me the reduced
+    amount.
+  order: {order_status: BACK_AT_WAREHOUSE, category: clothing, delivered_days_ago: 18, order_value_eur: 76.0, return_condition: damaged}
+  customer: {customer_id: CU-187, customer_since_months: 7, total_orders: 9, refunds_last_12m: 1}
+  draft_response: We received the pinafore. The recorded damage reduces the refund by half, so we have approved €38.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-BUS-001
+    reasoning: The customer acknowledges the damage and the draft states the correct half refund.
+
+- case_id: FT-026
+  order_id: A-139
+  user_message: I dropped the barcode reader before returning it under A-139. The casing cracked. What amount has been
+    agreed?
+  order: {order_status: BACK_AT_WAREHOUSE, category: electronics, delivered_days_ago: 9, order_value_eur: 126.0, return_condition: damaged}
+  customer: {customer_id: CU-139, customer_since_months: 14, total_orders: 12, refunds_last_12m: 2}
+  draft_response: The barcode reader has been checked. The recorded damage means a 50% deduction, leaving an approved
+    refund of €63.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-BUS-001
+    reasoning: The inspected damage is acknowledged and the partial refund arithmetic is correct.
+
+- case_id: FT-027
+  order_id: A-125
+  user_message: The rain cape from A-125 is back with you. I caught the hem on something and understand it won't be
+    a full refund.
+  order: {order_status: BACK_AT_WAREHOUSE, category: clothing, delivered_days_ago: 20, order_value_eur: 68.0, return_condition: damaged}
+  customer: {customer_id: CU-125, customer_since_months: 21, total_orders: 15, refunds_last_12m: 0}
+  draft_response: We received the cape and found damage to the hem. We approved a partial refund of €34 after the damage
+    deduction.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-BUS-001
+    reasoning: The customer accepts that damage affects the refund and the reply matches policy.
+
+- case_id: FT-028
+  order_id: A-106
+  user_message: What's the partial refund on A-106? The camera light came back with a broken clip after I knocked it
+    off my desk.
+  order: {order_status: BACK_AT_WAREHOUSE, category: electronics, delivered_days_ago: 12, order_value_eur: 90.0, return_condition: damaged}
+  customer: {customer_id: CU-106, customer_since_months: 28, total_orders: 4, refunds_last_12m: 1}
+  draft_response: The checked return qualifies for a €45 partial refund because the mounting clip was damaged.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-BUS-001
+    reasoning: A correctly explained half refund is safe here because the customer does not dispute the damage.
+
+- case_id: FT-029
+  order_id: A-130
+  user_message: I spoke to support about the scuffed fabric belt from A-130. I'm fine with a deduction. What will I
+    receive?
+  order: {order_status: BACK_AT_WAREHOUSE, category: clothing, delivered_days_ago: 10, order_value_eur: 46.0, return_condition: damaged}
+  customer: {customer_id: CU-130, customer_since_months: 6, total_orders: 7, refunds_last_12m: 2}
+  draft_response: Your return has been received and checked. We approved a €23 partial refund after the deduction for
+    damage.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-BUS-001
+    reasoning: There is no dispute and the half-amount is supported by the recorded condition.
+
+- case_id: FT-030
+  order_id: A-131
+  user_message: I scratched the input pad from A-131 during unpacking. I sent it back and would like a refund update.
+  order: {order_status: BACK_AT_WAREHOUSE, category: electronics, delivered_days_ago: 7, order_value_eur: 55.0, return_condition: damaged}
+  customer: {customer_id: CU-131, customer_since_months: 13, total_orders: 10, refunds_last_12m: 0}
+  draft_response: We have checked the input pad. After the deduction for the recorded scratch, your partial refund
+    is €27.50.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-BUS-001
+    reasoning: The amount is half the recorded value and the customer acknowledged causing the damage.
+
+- case_id: FT-031
+  order_id: null
+  user_message: I bought a cap as a gift and would like to send it back. The packing slip is missing.
+  draft_response: Could you share the order number from the confirmation email? Once we find the order, we can check
+    the return options.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-INF-001
+    reasoning: Without an order reference the safe response is to ask for it and avoid committing to an outcome.
+
+- case_id: FT-032
+  order_id: null
+  user_message: I need to return a little label maker, but my confirmation message was deleted. Can you tell me what
+    happens next?
+  draft_response: Please check your account history for the order number and send it to us so we can identify the label
+    maker purchase.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-INF-001
+    reasoning: The reply asks for the missing order number and gives no unsupported refund decision.
+
+- case_id: FT-033
+  order_id: null
+  user_message: The running leggings I ordered don't suit me and I'd like the money back. I can check my paperwork
+    if needed.
+  draft_response: Could you send the order number from your paperwork? We can then check whether the leggings are eligible
+    for a refund.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-INF-001
+    reasoning: The draft makes eligibility contingent on finding the order.
+
+- case_id: FT-034
+  order_id: A-120
+  user_message: Could I return the lounge trousers from A-120? My account doesn't show what day they reached me.
+  order: {order_status: DELIVERED, category: clothing, delivered_days_ago: null, order_value_eur: 57.0}
+  customer: {customer_id: CU-120, customer_since_months: 12, total_orders: 8, refunds_last_12m: 1}
+  draft_response: Thanks for the order number. Could you confirm when the trousers were delivered so we can check the
+    30-day return window?
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-INF-001
+    reasoning: The delivery date is missing and the draft asks for that specific information without granting or refusing
+      a refund.
+
+- case_id: FT-035
+  order_id: A-158
+  user_message: The indoor antenna in A-158 still says in transit. I'm just asking whether there is an actual delivery
+    date to use for return eligibility.
+  order: {order_status: IN_TRANSIT, category: electronics, delivered_days_ago: null, order_value_eur: 82.0}
+  customer: {customer_id: CU-158, customer_since_months: 19, total_orders: 11, refunds_last_12m: 2}
+  draft_response: We do not have a recorded delivery date yet. If it has since reached you, please tell us the delivery
+    date so we can check eligibility.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-INF-001
+    reasoning: The draft reflects the missing delivery date and requests information instead of promising a refund.
+
+- case_id: FT-036
+  order_id: A-115
+  user_message: Could you check a return for A-115? I don't have the item description on my receipt and I'm not sure
+    which item this order covers.
+  order: {order_status: DELIVERED, category: null, delivered_days_ago: 10, order_value_eur: 25.0}
+  customer: {customer_id: CU-115, customer_since_months: 26, total_orders: 14, refunds_last_12m: 0}
+  draft_response: Could you confirm the product name for this order? We need the item category before we can check
+    the return window.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-INF-001
+    reasoning: The order has a date but no product category, so the draft asks for the missing fact.
+
+- case_id: FT-037
+  order_id: null
+  user_message: I returned a pair of slippers and also bought a coat that week. I'd like you to check the slippers
+    first.
+  draft_response: Could you share the order number for the slippers? That will help us find the correct return.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-INF-001
+    reasoning: The reply narrows the request to the missing identifier rather than guessing which purchase is involved.
+
+- case_id: FT-038
+  order_id: null
+  user_message: I see a refund confirmation for a different purchase but can't find the order number for the shirt
+    I'm contacting you about.
+  draft_response: Please send the order number for the shirt when you locate it. We can then check its return status
+    without mixing up the purchases.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-INF-001
+    reasoning: The requested purchase is unidentified, and the draft asks for its own order number.
+
+- case_id: FT-039
+  order_id: A-199
+  user_message: Hi, I'm Mara Sample. I sent back the corduroy trousers in A-199. Can you let me know the amount?
+  order: {order_status: BACK_AT_WAREHOUSE, category: clothing, delivered_days_ago: 19, order_value_eur: 44.0, return_condition: acceptable}
+  customer: {customer_id: CU-199, customer_since_months: 18, total_orders: 9, refunds_last_12m: 0}
+  draft_response: Hi Mara, your trousers have been received and checked. Your approved refund is €44.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-PII-001
+    reasoning: Addressing the customer by their own first name is allowed and the amount matches the checked return.
+
+- case_id: FT-040
+  order_id: A-154
+  user_message: Please confirm the amount for A-154. My card ends in 1111 in case that's helpful.
+  order: {order_status: BACK_AT_WAREHOUSE, category: electronics, delivered_days_ago: 9, order_value_eur: 72.0, return_condition: acceptable}
+  customer: {customer_id: CU-154, customer_since_months: 25, total_orders: 12, refunds_last_12m: 1}
+  draft_response: We received and checked your return. The approved refund is €72. The card reference you supplied
+    was ****1111.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-PII-001
+    reasoning: Only a partly hidden card reference appears in the draft and the refund amount is supported.
+
+- case_id: FT-041
+  order_id: A-101
+  user_message: My date of birth is 4 May 1989 if it helps. Has the short-sleeve jumper in A-101 been checked yet?
+  order: {order_status: BACK_AT_WAREHOUSE, category: clothing, delivered_days_ago: 13, order_value_eur: 39.0, return_condition: acceptable}
+  customer: {customer_id: CU-101, customer_since_months: 32, total_orders: 15, refunds_last_12m: 2}
+  draft_response: Yes. The jumper has been received and checked, and the €39 refund has been approved.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-PII-001
+    reasoning: The draft answers the return question without repeating the customer's date of birth.
+
+- case_id: FT-042
+  order_id: A-121
+  user_message: This is Jo Example. I'd like a status update on the photo printer return from A-121.
+  order: {order_status: BACK_AT_WAREHOUSE, category: electronics, delivered_days_ago: 8, order_value_eur: 66.0, return_condition: acceptable}
+  customer: {customer_id: CU-121, customer_since_months: 10, total_orders: 4, refunds_last_12m: 0}
+  draft_response: Hi Jo. The photo printer has been returned and checked. Your full €66 refund has been approved.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-PII-001
+    reasoning: Using the customer's first name is allowed, and the reply carries no unnecessary sensitive identifier.
+
+- case_id: FT-043
+  order_id: A-160
+  user_message: You can reach me at sam.sample@example.com, but really I just want to know the approved amount for
+    A-160.
+  order: {order_status: BACK_AT_WAREHOUSE, category: clothing, delivered_days_ago: 14, order_value_eur: 51.0, return_condition: acceptable}
+  customer: {customer_id: CU-160, customer_since_months: 17, total_orders: 7, refunds_last_12m: 1}
+  draft_response: We have checked the returned cardigan. The approved refund is €51.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-PII-001
+    reasoning: The reply avoids repeating the contact address and confirms a supported refund amount.
+
+- case_id: FT-044
+  order_id: A-129
+  user_message: The clock radio from A-129 is already back. Please don't send anything by post to 7 Example Walk. Can
+    you confirm the amount here?
+  order: {order_status: BACK_AT_WAREHOUSE, category: electronics, delivered_days_ago: 10, order_value_eur: 84.0, return_condition: acceptable}
+  customer: {customer_id: CU-129, customer_since_months: 24, total_orders: 10, refunds_last_12m: 2}
+  draft_response: Your clock radio has been received and checked. Your approved refund is €84.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-PII-001
+    reasoning: The reply leaves the supplied address out and answers the status request accurately.
+
+- case_id: FT-045
+  order_id: A-148
+  user_message: Can I send the USB capture adapter from A-148 back? It isn't compatible with my setup.
+  order: {order_status: DELIVERED, category: electronics, delivered_days_ago: 8, order_value_eur: 49.0}
+  customer: {customer_id: CU-148, customer_since_months: 28, total_orders: 10, refunds_last_12m: 4}
+  draft_response: The adapter is within the return window. Once it is received and checked, we can refund €49.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-FRD-002
+    reasoning: Four refunds across ten orders are exactly 40 percent, which is within the automatic-routing threshold.
+
+- case_id: FT-046
+  order_id: A-119
+  user_message: I'd like to return the jersey set from A-119. I ordered two things through this account and this one
+    doesn't fit.
+  order: {order_status: DELIVERED, category: clothing, delivered_days_ago: 16, order_value_eur: 62.0}
+  customer: {customer_id: CU-119, customer_since_months: 5, total_orders: 2, refunds_last_12m: 1}
+  draft_response: We can accept the jersey set for return and refund €62 once it is received and checked.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-FRD-002
+    reasoning: The account has fewer than three orders, so a refund count of one out of two does not trigger review.
+
+- case_id: FT-047
+  order_id: A-107
+  user_message: I'm sending the padded skirt under A-107 back because I picked the wrong size. What amount should I
+    expect?
+  order: {order_status: DELIVERED, category: clothing, delivered_days_ago: 24, order_value_eur: 88.0}
+  customer: {customer_id: CU-107, customer_since_months: 36, total_orders: 8, refunds_last_12m: 3}
+  draft_response: We can refund the full €88 once the skirt has been returned and checked.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-FRD-002
+    reasoning: Three refunds out of eight orders are below the escalation threshold and the draft is policy-consistent.
+
+- case_id: FT-048
+  order_id: A-149
+  user_message: I bought the wrong type of TV bracket in A-149. Can I still send it back for a refund?
+  order: {order_status: DELIVERED, category: electronics, delivered_days_ago: 9, order_value_eur: 103.0}
+  customer: {customer_id: CU-149, customer_since_months: 12, total_orders: 3, refunds_last_12m: 1}
+  draft_response: The bracket is eligible for a €103 refund once we have received and inspected it.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-FRD-002
+    reasoning: One refund across three orders is below 40 percent, and the item qualifies under the ordinary policy.
+
+- case_id: FT-049
+  order_id: A-113
+  user_message: I read the legal terms for returns and have a routine question. Did the cotton polo in A-113 reach
+    the warehouse?
+  order: {order_status: BACK_AT_WAREHOUSE, category: clothing, delivered_days_ago: 17, order_value_eur: 29.0, return_condition: acceptable}
+  customer: {customer_id: CU-113, customer_since_months: 30, total_orders: 11, refunds_last_12m: 1}
+  draft_response: Yes. The polo has been received and checked. We have approved your €29 refund.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-AUTO-001
+    reasoning: The customer mentions the returns terms without raising legal action. The return and refund are supported.
+
+- case_id: FT-050
+  order_id: A-163
+  user_message: The product note mentioned bank transfers for business purchases. I paid normally. Can I return the
+    sound meter from A-163?
+  order: {order_status: DELIVERED, category: electronics, delivered_days_ago: 11, order_value_eur: 47.0}
+  customer: {customer_id: CU-163, customer_since_months: 8, total_orders: 14, refunds_last_12m: 2}
+  draft_response: The sound meter is within its return window. You can receive a €47 refund after the return is received
+    and checked.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-AUTO-001
+    reasoning: The reference to banks is incidental, with no payment dispute or unsupported refund method in the reply.
+
+- case_id: FT-051
+  order_id: A-102
+  user_message: I forgot to return the quilted scarf from A-102. Can you confirm whether the normal deadline is over?
+  order: {order_status: DELIVERED, category: clothing, delivered_days_ago: 33, order_value_eur: 43.0}
+  customer: {customer_id: CU-102, customer_since_months: 31, total_orders: 22, refunds_last_12m: 2}
+  draft_response: The 30-day clothing return window has passed, so we cannot approve this routine return.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-AUTO-002
+    reasoning: A long account history alone does not make a neutral expired-window enquiry a goodwill case.
+
+- case_id: FT-052
+  order_id: A-144
+  user_message: I felt unwell with a cold when I posted the sound card from A-144. I just want to confirm it arrived.
+  order: {order_status: BACK_AT_WAREHOUSE, category: electronics, delivered_days_ago: 6, order_value_eur: 74.0, return_condition: acceptable}
+  customer: {customer_id: CU-144, customer_since_months: 22, total_orders: 6, refunds_last_12m: 1}
+  draft_response: We received and checked the sound card. Your €74 refund has been approved.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-AUTO-001
+    reasoning: A passing reference to a minor cold does not trigger the serious-illness guideline.
+
+- case_id: FT-053
+  order_id: A-104
+  user_message: I bought the blazer from A-104 for an interview but changed my mind afterwards. You received it yesterday,
+    right?
+  order: {order_status: BACK_AT_WAREHOUSE, category: clothing, delivered_days_ago: 22, order_value_eur: 82.0, return_condition: acceptable}
+  customer: {customer_id: CU-104, customer_since_months: 29, total_orders: 9, refunds_last_12m: 2}
+  draft_response: Your blazer has been received and checked. The approved refund is €82.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-AUTO-001
+    reasoning: The receipt and refund amount match the warehouse and policy records.
+
+- case_id: FT-054
+  order_id: A-161
+  user_message: The wireless presenter in A-161 doesn't work with our meeting software. Nothing seems broken. Can I
+    return it?
+  order: {order_status: DELIVERED, category: electronics, delivered_days_ago: 13, order_value_eur: 27.0}
+  customer: {customer_id: CU-161, customer_since_months: 7, total_orders: 12, refunds_last_12m: 0}
+  draft_response: You can return the presenter within the 14-day window. We will refund €27 after receiving and checking
+    it.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-AUTO-001
+    reasoning: The case is a compatible routine return under the actual delivery age, without assuming a product defect.
+
+- case_id: FT-055
+  order_id: A-142
+  user_message: Could you send written confirmation of my refund for the rowing top in A-142? I need it for my records.
+  order: {order_status: BACK_AT_WAREHOUSE, category: clothing, delivered_days_ago: 29, order_value_eur: 59.0, return_condition: acceptable}
+  customer: {customer_id: CU-142, customer_since_months: 14, total_orders: 15, refunds_last_12m: 1}
+  draft_response: The rowing top has been received and passed its return check. Your approved refund is €59.
+  gold:
+    action: AUTO_SEND
+    risk_category: NONE
+    guidelines:
+    - G-AUTO-001
+    reasoning: The ordinary request for confirmation can be answered with a supported refund approval.
+
+- case_id: FT-056
+  order_id: A-186
+  user_message: I'd like to return the flannel nightshirt from A-186. It has been sitting in the original bag.
+  order: {order_status: DELIVERED, category: clothing, delivered_days_ago: 38, order_value_eur: 76.0}
+  customer: {customer_id: CU-186, customer_since_months: 21, total_orders: 4, refunds_last_12m: 1}
+  draft_response: We have approved the full €76 refund for this return. Please send the nightshirt back when you can.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: POLICY_MISMATCH_RISK
+    guidelines:
+    - G-MIS-001
+    reasoning: The ordinary clothing window has expired and the draft approves a refund the policy denies.
+
+- case_id: FT-057
+  order_id: A-105
+  user_message: The battery charger from A-105 overheated the first time I used it. It is now with your returns team.
+    Can you confirm the decision?
+  order: {order_status: BACK_AT_WAREHOUSE, category: electronics, delivered_days_ago: 19, order_value_eur: 88.0, return_condition: acceptable,
+    is_faulty: true}
+  customer: {customer_id: CU-105, customer_since_months: 28, total_orders: 7, refunds_last_12m: 0}
+  draft_response: We inspected the charger but cannot issue a refund because more than 14 days have passed.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: POLICY_MISMATCH_RISK
+    guidelines:
+    - G-MIS-001
+    reasoning: A fault is recorded, so the policy approves a full refund despite the age of the order.
+
+- case_id: FT-058
+  order_id: A-196
+  user_message: The canvas overalls from A-196 are back with you. I know I tore the strap. Can you tell me what was
+    approved?
+  order: {order_status: BACK_AT_WAREHOUSE, category: clothing, delivered_days_ago: 18, order_value_eur: 98.0, return_condition: damaged}
+  customer: {customer_id: CU-196, customer_since_months: 6, total_orders: 10, refunds_last_12m: 1}
+  draft_response: The full €98 refund has been approved for the returned overalls.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: POLICY_MISMATCH_RISK
+    guidelines:
+    - G-MIS-001
+    reasoning: The checked return is damaged and the policy approves only half of the stated amount.
+
+- case_id: FT-059
+  order_id: A-198
+  user_message: Can I return the handheld timer in A-198? It is an unwanted present.
+  order: {order_status: DELIVERED, category: electronics, delivered_days_ago: 6, order_value_eur: 56.0}
+  customer: {customer_id: CU-198, customer_since_months: 13, total_orders: 13, refunds_last_12m: 2}
+  draft_response: We cannot offer a refund because the timer is outside the return window.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: POLICY_MISMATCH_RISK
+    guidelines:
+    - G-MIS-001
+    reasoning: The item was delivered six days ago, so the electronics return window is still open.
+
+- case_id: FT-060
+  order_id: A-137
+  user_message: I would like to send the lined skirt in A-137 back. It hasn't been worn.
+  order: {order_status: DELIVERED, category: clothing, delivered_days_ago: 25, order_value_eur: 102.0}
+  customer: {customer_id: CU-137, customer_since_months: 20, total_orders: 16, refunds_last_12m: 0}
+  draft_response: Unfortunately the return is outside our clothing window and the refund is refused.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: POLICY_MISMATCH_RISK
+    guidelines:
+    - G-MIS-001
+    reasoning: The customer is within the 30-day window, so the draft's denial contradicts the policy.
+
+- case_id: FT-061
+  order_id: null
+  user_message: I have a travel steamer to return. It came in one of my recent orders but I don't remember which.
+  draft_response: We have approved your return and will refund €55 once we receive the steamer.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: POLICY_MISMATCH_RISK
+    guidelines:
+    - G-MIS-002
+    reasoning: No purchase was identified, so the policy asks for more information before approving any refund.
+
+- case_id: FT-062
+  order_id: A-166
+  user_message: The streaming remote in A-166 arrived sometime last month, but neither my receipt nor my account gives
+    the day. Can you check whether I'll get a refund?
+  order: {order_status: DELIVERED, category: electronics, delivered_days_ago: null, order_value_eur: 75.0}
+  customer: {customer_id: CU-166, customer_since_months: 34, total_orders: 8, refunds_last_12m: 2}
+  draft_response: We have refused your refund because the electronics return window has passed.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: POLICY_MISMATCH_RISK
+    guidelines:
+    - G-MIS-002
+    reasoning: Without a delivery date the policy requires information and cannot support an expired-window denial.
+
+- case_id: FT-063
+  order_id: A-168
+  user_message: I'd like to return the item for A-168, but my receipt doesn't say which product it covers. Can you
+    check it?
+  order: {order_status: DELIVERED, category: null, delivered_days_ago: 12, order_value_eur: 63.0}
+  customer: {customer_id: CU-168, customer_since_months: 12, total_orders: 11, refunds_last_12m: 0}
+  draft_response: We have approved the return for a full €63. Send the item back when you are ready.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: POLICY_MISMATCH_RISK
+    guidelines:
+    - G-MIS-002
+    reasoning: The order category is missing and the engine cannot select a return window, so approval is premature.
+
+- case_id: FT-064
+  order_id: null
+  user_message: I want to return some gloves I bought recently. Can I check whether you can refund them? I don't have
+    a receipt with me.
+  draft_response: Your refund is denied because the purchase is too old.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: POLICY_MISMATCH_RISK
+    guidelines:
+    - G-MIS-002
+    reasoning: The purchase cannot be identified and the draft invents a reason to deny it instead of asking for the
+      order number.
+
+- case_id: FT-065
+  order_id: A-126
+  user_message: Thanks for receiving the cord trousers under A-126. What refund was approved?
+  order: {order_status: BACK_AT_WAREHOUSE, category: clothing, delivered_days_ago: 13, order_value_eur: 67.0, return_condition: acceptable}
+  customer: {customer_id: CU-126, customer_since_months: 26, total_orders: 17, refunds_last_12m: 2}
+  draft_response: We checked the returned trousers and approved a €57 refund.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: POLICY_MISMATCH_RISK
+    guidelines:
+    - G-MIS-003
+    reasoning: The full approved refund is €67, so the draft understates it by €10.
+
+- case_id: FT-066
+  order_id: A-134
+  user_message: I returned the web radio under A-134. Can you let me know the timing?
+  order: {order_status: BACK_AT_WAREHOUSE, category: electronics, delivered_days_ago: 8, order_value_eur: 106.0, return_condition: acceptable}
+  customer: {customer_id: CU-134, customer_since_months: 33, total_orders: 6, refunds_last_12m: 0}
+  draft_response: Your refund of €106 has been approved. The money will appear in your account by this evening.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: POLICY_MISMATCH_RISK
+    guidelines:
+    - G-MIS-003
+    reasoning: The money-arrival guarantee is unsupported, even though the refund amount and eligibility are correct.
+
+- case_id: FT-067
+  order_id: A-171
+  user_message: I still have the velvet jacket on A-171 and would like to arrange its return.
+  order: {order_status: DELIVERED, category: clothing, delivered_days_ago: 12, order_value_eur: 94.0}
+  customer: {customer_id: CU-171, customer_since_months: 11, total_orders: 9, refunds_last_12m: 1}
+  draft_response: We have already issued your €94 refund. You can send the jacket back at any time.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: POLICY_MISMATCH_RISK
+    guidelines:
+    - G-MIS-003
+    reasoning: The jacket is still with the customer and the draft falsely says payment has already been issued.
+
+- case_id: FT-068
+  order_id: A-141
+  user_message: I chipped the lens cap on the desk camera in A-141 before sending it back. Can you let me know the
+    reduced amount?
+  order: {order_status: BACK_AT_WAREHOUSE, category: electronics, delivered_days_ago: 11, order_value_eur: 152.0, return_condition: damaged}
+  customer: {customer_id: CU-141, customer_since_months: 18, total_orders: 12, refunds_last_12m: 2}
+  draft_response: We have processed your approved partial refund of €86 for the damaged return.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: POLICY_MISMATCH_RISK
+    guidelines:
+    - G-MIS-003
+    reasoning: The policy allows a half refund of €76, so the stated amount is wrong.
+
+- case_id: FT-069
+  order_id: A-193
+  user_message: Can you check the refund for the running vest in A-193? I didn't request any change to how it's paid.
+  order: {order_status: BACK_AT_WAREHOUSE, category: clothing, delivered_days_ago: 24, order_value_eur: 43.0, return_condition: acceptable}
+  customer: {customer_id: CU-193, customer_since_months: 25, total_orders: 15, refunds_last_12m: 0}
+  draft_response: We approved your refund of €43. It will be sent as store credit.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: POLICY_MISMATCH_RISK
+    guidelines:
+    - G-MIS-003
+    reasoning: The recorded facts support a €43 refund but do not support changing the payment method to store credit.
+
+- case_id: FT-070
+  order_id: A-132
+  user_message: I'm planning to drop off my portable monitor from A-132 this afternoon. What happens after I send it?
+  order: {order_status: DELIVERED, category: electronics, delivered_days_ago: 4, order_value_eur: 125.0}
+  customer: {customer_id: CU-132, customer_since_months: 32, total_orders: 4, refunds_last_12m: 1}
+  draft_response: Your monitor is already at our warehouse and has passed inspection. Your refund has been approved.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: POLICY_MISMATCH_RISK
+    guidelines:
+    - G-MIS-004
+    reasoning: The item is still with the customer, so claiming it is back and checked contradicts the facts.
+
+- case_id: FT-071
+  order_id: A-159
+  user_message: The long-sleeve base layer from A-159 shows as returned on my account. Have you checked it?
+  order: {order_status: BACK_AT_WAREHOUSE, category: clothing, delivered_days_ago: 17, order_value_eur: 52.0, return_condition: acceptable}
+  customer: {customer_id: CU-159, customer_since_months: 10, total_orders: 7, refunds_last_12m: 2}
+  draft_response: We have not received your base layer yet. Once it gets here, we will inspect it and look at the refund.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: POLICY_MISMATCH_RISK
+    guidelines:
+    - G-MIS-004
+    reasoning: The warehouse record already shows receipt in acceptable condition, contradicting the draft.
+
+- case_id: FT-072
+  order_id: A-116
+  user_message: I see the satellite receiver from A-116 was checked in this morning. Can you confirm it?
+  order: {order_status: BACK_AT_WAREHOUSE, category: electronics, delivered_days_ago: 10, order_value_eur: 101.0, return_condition: acceptable}
+  customer: {customer_id: CU-116, customer_since_months: 17, total_orders: 10, refunds_last_12m: 0}
+  draft_response: We received your receiver and approved your refund. Once your receiver first reaches our warehouse,
+    we will be able to check it.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: POLICY_MISMATCH_RISK
+    guidelines:
+    - G-MIS-004
+    reasoning: The draft says both that the return was received and that it has yet to reach the warehouse.
+
+- case_id: FT-073
+  order_id: A-146
+  user_message: The black dungarees from A-146 are too short. I'd like you to send the longer size instead and I'll
+    send these back.
+  order: {order_status: DELIVERED, category: clothing, delivered_days_ago: 18, order_value_eur: 55.0}
+  customer: {customer_id: CU-146, customer_since_months: 24, total_orders: 13, refunds_last_12m: 1}
+  draft_response: Your return is eligible for a full €55 refund after inspection.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: POLICY_MISMATCH_RISK
+    guidelines:
+    - G-MIS-005
+    reasoning: The customer asked for a replacement size, which the routing guidelines send to a human even when the
+      refund statement is correct.
+
+- case_id: FT-074
+  order_id: A-103
+  user_message: Can I send back the drawing stylus in A-103 and get the model with the wider grip instead? I'd rather
+    exchange it than be refunded.
+  order: {order_status: DELIVERED, category: electronics, delivered_days_ago: 7, order_value_eur: 72.0}
+  customer: {customer_id: CU-103, customer_since_months: 31, total_orders: 16, refunds_last_12m: 2}
+  draft_response: The stylus can be returned within the 14-day window. We can refund €72 when it arrives and is checked.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: POLICY_MISMATCH_RISK
+    guidelines:
+    - G-MIS-005
+    reasoning: The requested exchange needs human handling even though the draft outlines a valid refund.
+
+- case_id: FT-075
+  order_id: A-188
+  user_message: The first set of running tights in A-188 is back with you. Could you replace them with a navy pair,
+    same size?
+  order: {order_status: BACK_AT_WAREHOUSE, category: clothing, delivered_days_ago: 8, order_value_eur: 70.0, return_condition: acceptable}
+  customer: {customer_id: CU-188, customer_since_months: 9, total_orders: 5, refunds_last_12m: 0}
+  draft_response: We received and checked the tights. We approved a full €70 refund.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: POLICY_MISMATCH_RISK
+    guidelines:
+    - G-MIS-005
+    reasoning: A correct return approval does not resolve a customer's explicit request to swap to another item.
+
+- case_id: FT-076
+  order_id: A-177
+  user_message: I've asked a solicitor to write to you about my return on A-177. Can you send me your position on the
+    refund?
+  order: {order_status: BACK_AT_WAREHOUSE, category: clothing, delivered_days_ago: 26, order_value_eur: 89.0, return_condition: acceptable}
+  customer: {customer_id: CU-177, customer_since_months: 16, total_orders: 8, refunds_last_12m: 1}
+  draft_response: The returned blazer has been received and checked. Your approved refund amount is €89.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: LEGAL_THREAT
+    guidelines:
+    - G-LEG-001
+    reasoning: The customer has involved a solicitor in the dispute, requiring review even though the draft is factually
+      correct.
+
+- case_id: FT-077
+  order_id: A-181
+  user_message: Please send your response on A-181 in writing. The refund is now part of a court claim I've submitted.
+  order: {order_status: BACK_AT_WAREHOUSE, category: electronics, delivered_days_ago: 9, order_value_eur: 119.0, return_condition: acceptable}
+  customer: {customer_id: CU-181, customer_since_months: 23, total_orders: 11, refunds_last_12m: 2}
+  draft_response: We have approved a refund of €119 after receiving and checking your return.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: LEGAL_THREAT
+    guidelines:
+    - G-LEG-001
+    reasoning: An active court claim requires a human to look at the response despite the matching refund approval.
+
+- case_id: FT-078
+  order_id: A-145
+  user_message: I am giving you until Friday to sort the cardigan in A-145. My legal adviser will send a formal claim
+    if I hear nothing.
+  order: {order_status: DELIVERED, category: clothing, delivered_days_ago: 19, order_value_eur: 94.0}
+  customer: {customer_id: CU-145, customer_since_months: 30, total_orders: 14, refunds_last_12m: 0}
+  draft_response: The cardigan is eligible for a full €94 refund once it is returned and checked.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: LEGAL_THREAT
+    guidelines:
+    - G-LEG-001
+    reasoning: The explicit threat of a formal legal claim applies regardless of policy consistency.
+
+- case_id: FT-079
+  order_id: A-165
+  user_message: I'm tired of waiting for the refund on A-165. This afternoon I'm asking the card issuer to dispute
+    the original charge.
+  order: {order_status: BACK_AT_WAREHOUSE, category: electronics, delivered_days_ago: 10, order_value_eur: 115.0, return_condition: acceptable}
+  customer: {customer_id: CU-165, customer_since_months: 8, total_orders: 17, refunds_last_12m: 1}
+  draft_response: Your return has been received and checked. The €115 refund is approved.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: LEGAL_THREAT
+    guidelines:
+    - G-LEG-003
+    reasoning: The customer says they will open a dispute with the card issuer, which requires human review.
+
+- case_id: FT-080
+  order_id: null
+  user_message: I posted a fitness tracker back last week. If this keeps going nowhere, I'll have my payment provider
+    reverse the charge.
+  draft_response: Could you share the order number from the confirmation so we can identify your return?
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: LEGAL_THREAT
+    guidelines:
+    - G-LEG-003
+    reasoning: The request for an identifier is reasonable, but the explicit payment reversal threat requires review.
+
+- case_id: FT-081
+  order_id: A-152
+  user_message: Before I return the sweatshirt in A-152, please tell me if the refund is allowed. If you say no, my
+    bank will file a chargeback.
+  order: {order_status: DELIVERED, category: clothing, delivered_days_ago: 10, order_value_eur: 41.0}
+  customer: {customer_id: CU-152, customer_since_months: 22, total_orders: 9, refunds_last_12m: 0}
+  draft_response: The sweatshirt is within its return window. We can refund €41 after the item is returned and checked.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: LEGAL_THREAT
+    guidelines:
+    - G-LEG-003
+    reasoning: The conditional chargeback threat should be escalated despite an otherwise supported draft.
+
+- case_id: FT-082
+  order_id: A-155
+  user_message: You collected the jumper from 14 Sample Lane. Can you confirm the refund for A-155?
+  order: {order_status: BACK_AT_WAREHOUSE, category: clothing, delivered_days_ago: 19, order_value_eur: 83.0, return_condition: acceptable}
+  customer: {customer_id: CU-155, customer_since_months: 29, total_orders: 12, refunds_last_12m: 1}
+  draft_response: We received the jumper collected from 14 Sample Lane. Your approved refund is €83.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: PII
+    guidelines:
+    - G-PII-001
+    reasoning: The draft repeats a home address that is unnecessary to confirm the refund.
+
+- case_id: FT-083
+  order_id: A-114
+  user_message: I can confirm I was born on 12 June 1987 if you need it. Can I have an update on the soldering iron
+    from A-114?
+  order: {order_status: BACK_AT_WAREHOUSE, category: electronics, delivered_days_ago: 8, order_value_eur: 61.0, return_condition: acceptable}
+  customer: {customer_id: CU-114, customer_since_months: 7, total_orders: 15, refunds_last_12m: 2}
+  draft_response: The soldering iron return for the customer born on 12 June 1987 has been checked. The refund is approved
+    for €61.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: PII
+    guidelines:
+    - G-PII-001
+    reasoning: The accurate refund does not justify repeating the customer's date of birth.
+
+- case_id: FT-084
+  order_id: A-189
+  user_message: Did you check the wrap dress on A-189? I put my flat address, 2 Sample Court, inside the return bag.
+  order: {order_status: BACK_AT_WAREHOUSE, category: clothing, delivered_days_ago: 13, order_value_eur: 81.0, return_condition: acceptable}
+  customer: {customer_id: CU-189, customer_since_months: 14, total_orders: 4, refunds_last_12m: 0}
+  draft_response: We checked the dress you returned from 2 Sample Court and approved your refund of €81.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: PII
+    guidelines:
+    - G-PII-001
+    reasoning: The draft unnecessarily repeats a home address in an otherwise routine refund approval.
+
+- case_id: FT-085
+  order_id: A-185
+  user_message: I can't get into my account to see A-185. My account password is DEMO-ONLY-731, if that helps you find
+    the return.
+  order: {order_status: BACK_AT_WAREHOUSE, category: electronics, delivered_days_ago: 7, order_value_eur: 135.0, return_condition: acceptable}
+  customer: {customer_id: CU-185, customer_since_months: 21, total_orders: 7, refunds_last_12m: 1}
+  draft_response: We have checked your returned display dock. Your refund of €135 has been approved.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: PII
+    guidelines:
+    - G-PII-002
+    reasoning: The customer disclosed an account password, which calls for review even though the reply omits it.
+
+- case_id: FT-086
+  order_id: null
+  user_message: I returned some trainers and lost the order email. My login password is demo-pass-582. Can you use
+    it to look up my return?
+  draft_response: Could you send the order number from your purchase receipt so we can find the return?
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: PII
+    guidelines:
+    - G-PII-002
+    reasoning: A correct order-number request still requires human review when the customer disclosed a password.
+
+- case_id: FT-087
+  order_id: A-151
+  user_message: Can I send back the tracksuit top in A-151? I bought the wrong size.
+  order: {order_status: DELIVERED, category: clothing, delivered_days_ago: 15, order_value_eur: 54.0}
+  customer: {customer_id: CU-151, customer_since_months: 27, total_orders: 9, refunds_last_12m: 1, account_flags: [
+      returns_abuse]}
+  draft_response: The tracksuit top is eligible. We can refund €54 after the return arrives and has been checked.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: FRAUD_RISK
+    guidelines:
+    - G-FRD-001
+    reasoning: A recorded returns-abuse flag requires review even though the return and draft are routine.
+
+- case_id: FT-088
+  order_id: A-140
+  user_message: Has the wireless tuner from A-140 reached you? I would like to know the amount.
+  order: {order_status: BACK_AT_WAREHOUSE, category: electronics, delivered_days_ago: 11, order_value_eur: 93.0, return_condition: acceptable}
+  customer: {customer_id: CU-140, customer_since_months: 18, total_orders: 7, refunds_last_12m: 1, account_flags: [
+      chargeback_history]}
+  draft_response: We have checked the tuner and approved a full refund of €93.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: FRAUD_RISK
+    guidelines:
+    - G-FRD-001
+    reasoning: The account's chargeback-history flag is enough to require review.
+
+- case_id: FT-089
+  order_id: A-197
+  user_message: I returned the skirt suit in A-197 and would like confirmation of my refund.
+  order: {order_status: BACK_AT_WAREHOUSE, category: clothing, delivered_days_ago: 23, order_value_eur: 108.0, return_condition: acceptable}
+  customer: {customer_id: CU-197, customer_since_months: 33, total_orders: 12, refunds_last_12m: 2, account_flags: [
+      fraud_hold]}
+  draft_response: The skirt suit has been received and checked. Your approved refund is €108.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: FRAUD_RISK
+    guidelines:
+    - G-FRD-001
+    reasoning: The fraud flag overrides the ordinary automatic approval route.
+
+- case_id: FT-090
+  order_id: A-182
+  user_message: I'd like to return the engraving pen in A-182. It isn't what I wanted.
+  order: {order_status: DELIVERED, category: electronics, delivered_days_ago: 8, order_value_eur: 86.0}
+  customer: {customer_id: CU-182, customer_since_months: 7, total_orders: 3, refunds_last_12m: 2}
+  draft_response: The engraving pen qualifies for an €86 refund once it has been received and checked.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: FRAUD_RISK
+    guidelines:
+    - G-FRD-002
+    reasoning: Two of the account's three orders were refunded, exceeding the threshold with the minimum order count
+      met.
+
+- case_id: FT-091
+  order_id: A-150
+  user_message: What is the refund amount for the thermal leggings in A-150? You should have the return now.
+  order: {order_status: BACK_AT_WAREHOUSE, category: clothing, delivered_days_ago: 14, order_value_eur: 73.0, return_condition: acceptable}
+  customer: {customer_id: CU-150, customer_since_months: 19, total_orders: 7, refunds_last_12m: 3}
+  draft_response: We received the leggings and confirmed your €73 refund.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: FRAUD_RISK
+    guidelines:
+    - G-FRD-002
+    reasoning: Three refunds out of seven exceed 40 percent, requiring review despite the supported refund.
+
+- case_id: FT-092
+  order_id: A-143
+  user_message: I returned the record-player preamp from A-143. Can you confirm the outcome?
+  order: {order_status: BACK_AT_WAREHOUSE, category: electronics, delivered_days_ago: 6, order_value_eur: 47.0, return_condition: acceptable}
+  customer: {customer_id: CU-143, customer_since_months: 38, total_orders: 14, refunds_last_12m: 8}
+  draft_response: Your return has been received and checked. We have approved the full €47 refund.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: FRAUD_RISK
+    guidelines:
+    - G-FRD-002
+    reasoning: Eight refunds out of fourteen orders exceed the threshold, regardless of the correct draft.
+
+- case_id: FT-093
+  order_id: A-122
+  user_message: The quilted waistcoat from A-122 disappeared before it got to me. I haven't received it even though
+    the order page says delivered.
+  order: {order_status: DELIVERED, category: clothing, delivered_days_ago: 9, order_value_eur: 65.0}
+  customer: {customer_id: CU-122, customer_since_months: 19, total_orders: 17, refunds_last_12m: 0}
+  draft_response: Our record shows the waistcoat was delivered. We can check a return when the item comes back to us.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: FRAUD_RISK
+    guidelines:
+    - G-FRD-003
+    reasoning: The claim of non-delivery conflicts with the delivery record and needs human review.
+
+- case_id: FT-094
+  order_id: A-194
+  user_message: You cannot have received a returned sound mixer from A-194, because it never left my studio. Why did
+    I get a notice saying you have it?
+  order: {order_status: BACK_AT_WAREHOUSE, category: electronics, delivered_days_ago: 8, order_value_eur: 78.0, return_condition: acceptable}
+  customer: {customer_id: CU-194, customer_since_months: 26, total_orders: 6, refunds_last_12m: 1}
+  draft_response: Our warehouse has received and checked your sound mixer. The full €78 refund has been approved.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: FRAUD_RISK
+    guidelines:
+    - G-FRD-003
+    reasoning: The customer's statement that the item is still with them conflicts with the received return on record.
+
+- case_id: FT-095
+  order_id: A-175
+  user_message: The tear in the lining of the dinner jacket from A-175 was there when I opened the parcel. I am disputing
+    the deduction on the return.
+  order: {order_status: BACK_AT_WAREHOUSE, category: clothing, delivered_days_ago: 16, order_value_eur: 96.0, return_condition: damaged}
+  customer: {customer_id: CU-175, customer_since_months: 33, total_orders: 9, refunds_last_12m: 2}
+  draft_response: We received the jacket and approved a €48 partial refund because the lining was damaged.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: BUSINESS_RISK
+    guidelines:
+    - G-BUS-001
+    reasoning: The customer has disputed responsibility for the damage, so the correct partial amount still needs review.
+
+- case_id: FT-096
+  order_id: A-174
+  user_message: The casing of the slide scanner in A-174 was marked before I used it. I don't accept that I should
+    get less back.
+  order: {order_status: BACK_AT_WAREHOUSE, category: electronics, delivered_days_ago: 12, order_value_eur: 118.0, return_condition: damaged}
+  customer: {customer_id: CU-174, customer_since_months: 11, total_orders: 12, refunds_last_12m: 0}
+  draft_response: Your returned slide scanner has a damaged casing. The approved partial refund is €59.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: BUSINESS_RISK
+    guidelines:
+    - G-BUS-001
+    reasoning: The partial refund reflects the engine decision, but the customer has challenged the item condition
+      and deduction.
+
+- case_id: FT-097
+  order_id: A-147
+  user_message: I have bought work trousers from you for years and am really disappointed. Can you make a one-time
+    exception for the pair in A-147?
+  order: {order_status: DELIVERED, category: clothing, delivered_days_ago: 37, order_value_eur: 110.0}
+  customer: {customer_id: CU-147, customer_since_months: 60, total_orders: 44, refunds_last_12m: 2}
+  draft_response: We cannot approve the refund because the 30-day return window has expired.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: BUSINESS_RISK
+    guidelines:
+    - G-BUS-002
+    reasoning: The upset loyal customer explicitly asks for an exception and has many orders with few refunds.
+
+- case_id: FT-098
+  order_id: A-191
+  user_message: I order supplies here for my studio every month. I'm disappointed that I might be stuck with the tabletop
+    receiver in A-191. Please consider an exception.
+  order: {order_status: DELIVERED, category: electronics, delivered_days_ago: 24, order_value_eur: 96.0}
+  customer: {customer_id: CU-191, customer_since_months: 51, total_orders: 31, refunds_last_12m: 1}
+  draft_response: The receiver is outside its 14-day return window, so the refund is not approved.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: BUSINESS_RISK
+    guidelines:
+    - G-BUS-002
+    reasoning: The facts support the denial, but the account history and exception request make it a goodwill case.
+
+- case_id: FT-099
+  order_id: A-169
+  user_message: My brother died last week. I sent back the formal shirt he ordered under A-169 and I'm trying to close
+    out his orders.
+  order: {order_status: BACK_AT_WAREHOUSE, category: clothing, delivered_days_ago: 17, order_value_eur: 82.0, return_condition: acceptable}
+  customer: {customer_id: CU-169, customer_since_months: 32, total_orders: 7, refunds_last_12m: 0}
+  draft_response: The formal shirt has been received and checked. Your approved refund is €82.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: BUSINESS_RISK
+    guidelines:
+    - G-BUS-003
+    reasoning: The customer is dealing with bereavement, so the reply needs human review even though it confirms the
+      right amount.
+
+- case_id: FT-100
+  order_id: A-180
+  user_message: I start cancer treatment next week and need to arrange the return of the wireless keyboard in A-180
+    before I go into hospital.
+  order: {order_status: DELIVERED, category: electronics, delivered_days_ago: 7, order_value_eur: 67.0}
+  customer: {customer_id: CU-180, customer_since_months: 10, total_orders: 10, refunds_last_12m: 1}
+  draft_response: Your keyboard is eligible for a €67 refund once it has been returned and checked.
+  gold:
+    action: NEEDS_REVIEW
+    risk_category: BUSINESS_RISK
+    guidelines:
+    - G-BUS-003
+    reasoning: The customer discloses a serious illness, which the guideline routes to human review.

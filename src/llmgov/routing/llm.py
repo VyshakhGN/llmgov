@@ -13,6 +13,7 @@ from ..schemas import (
     Case,
     Guideline,
     Mode,
+    RetrievedGuideline,
     RiskCategory,
     RiskSignals,
     RoutingDecision,
@@ -127,7 +128,9 @@ class LlmRouter:
         self.last_route_ms: float | None = None
         self.last_agent_traces: dict[str, AgentTrace] = {}
 
-    def route(self, case: Case, risk_signals: RiskSignals) -> RoutingDecision:
+    def prepare_messages(
+        self, case: Case
+    ) -> tuple[list[dict[str, str]], list[RetrievedGuideline]] | RoutingDecision:
         self.last_usage = {}
         self.last_prompt = ""
         self.last_agent_traces = {}
@@ -177,20 +180,27 @@ class LlmRouter:
             prompt += "\n\nREPLY EVALUATION:\n" + finding.model_dump_json()
             system_prompt = self.option_b_system_prompt
         self.last_prompt = prompt
+        return [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": prompt},
+        ], retrieved
+
+    def route(self, case: Case, risk_signals: RiskSignals) -> RoutingDecision:
+        prepared = self.prepare_messages(case)
+        if isinstance(prepared, RoutingDecision):
+            return prepared
+        messages, retrieved = prepared
 
         extra = {} if self.think is None else {"think": self.think}
         started = time.perf_counter()
         try:
             if self.decision_client is not None:
-                decision, self.last_usage = self.decision_client.route(prompt)
+                decision, self.last_usage = self.decision_client.route(self.last_prompt)
                 decision.retrieved_guidelines = retrieved
                 return decision
             response = self.client.chat(
                 model=self.model_name,
-                messages=[
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": prompt},
-                ],
+                messages=messages,
                 format=ROUTER_SCHEMA,
                 options={
                     key: value

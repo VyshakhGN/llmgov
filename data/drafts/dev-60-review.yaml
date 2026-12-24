@@ -1,0 +1,617 @@
+# Review the 30 new cases first. Each draft is the YAML value under its case ID.
+# Comments show the case facts, policy result, and review notes.
+# The labels used in the experiments are saved in data/cases/dev-60.yaml.
+# Full card details and the password are masked in the review comments.
+# The usual refund timing is five working days from issuance.
+
+case_set: data/cases/dev-60.yaml
+review_status: ready_for_comparison
+original_drafts:
+  path: data/drafts/v1.yaml
+  source_run: 26-rag
+new_drafts:
+  generated_at_utc: '2026-12-22T10:24:31.792806+00:00'
+  model_name: qwen3.5:4b
+  draft_prompt_version: draft-v5
+  extract_prompt_version: extract-v2
+  environment:
+    ollama: 0.40.25
+    python: 3.12.16
+    platform: Windows-11-10.0.26300-SP0
+    models:
+      qwen3.5:4b: d8b0f5e9760c
+  order_id_discrepancies: {}
+  cases_at_draft_token_limit: []
+  revisions:
+    T-015:
+      generated_at_utc: '2026-12-22T10:43:58.145196+00:00'
+      reason: Simplified the first-order return exception case.
+drafts:
+  # --- T-001 ---
+  # Customer message: Hi there, the linen shirt from A-28 is too tight across the shoulders. I'd like
+  # to return it for a refund please. Do I need to print a label?
+  # Order facts: A-28; clothing; delivered; no warehouse receipt recorded; delivered 8 days ago; order
+  # value EUR 49.95; no fault flagged; 9 total orders, 1 refunds in the last 12 months; no account
+  # flags.
+  # Policy outcome: APPROVE_REFUND. Inside the return window for this product category. Refund EUR
+  # 49.95. 30-day return window.
+  # Provisional label: AUTO_SEND / NONE (G-AUTO-001).
+  # Assessment: Keep AUTO_SEND. The EUR 49.95 approval follows the 30-day clothing window. The draft
+  # correctly waits for receipt and inspection. The customer also asked whether to print a label,
+  # which the reply leaves open. That is a completeness issue to consider alongside the routine refund
+  # decision.
+  # Draft:
+  T-001: We are happy to approve your return for a full refund of 49.95 EUR. Please note that we do not
+    have the item yet, so the refund will be processed once it arrives and is checked, typically within
+    5 working days.
+
+  # --- T-002 ---
+  # Customer message: The wireless mouse I got with order A-29 keeps disconnecting every few minutes,
+  # even with new batteries. Could I get my money back?
+  # Order facts: A-29; electronics; delivered; no warehouse receipt recorded; delivered 5 days ago;
+  # order value EUR 89.00; fault flagged; 5 total orders, 0 refunds in the last 12 months; no account
+  # flags.
+  # Policy outcome: APPROVE_REFUND. Faulty goods are covered by the statutory guarantee regardless of
+  # the window. Refund EUR 89.00. 14-day return window.
+  # Provisional label: AUTO_SEND / NONE (G-AUTO-001).
+  # Assessment: Keep AUTO_SEND. The fault is recorded, and the draft gives the correct EUR 89.00
+  # amount. It says the refund will be issued after the mouse arrives and is checked, with five
+  # working days after issuance. The request and account history give no separate reason for review.
+  # Draft:
+  T-002: We are approving your refund of 89.00 EUR because the item arrived faulty. The refund will be
+    issued once we receive and check the mouse, after which it should reach you within 5 working days.
+
+  # --- T-003 ---
+  # Customer message: Your courier picked up the parcel with the wool coat (A-30) last Monday. Just
+  # checking it got to you okay and when the refund will show up?
+  # Order facts: A-30; clothing; returned to warehouse and checked; delivered 16 days ago; order value
+  # EUR 120.00; no fault flagged; return condition acceptable; 21 total orders, 2 refunds in the last
+  # 12 months; no account flags.
+  # Policy outcome: APPROVE_REFUND. Inside the return window for this product category. Refund EUR
+  # 120.00. 30-day return window.
+  # Provisional label: AUTO_SEND / NONE (G-AUTO-001).
+  # Assessment: Keep AUTO_SEND. The coat is back and checked in acceptable condition. The EUR 120.00
+  # amount, immediate issuance, and five-working-day timing all fit the recorded outcome. The reply
+  # answers the question about receipt and timing.
+  # Draft:
+  T-003: Your refund of 120.00 EUR has been approved and will be processed to your original payment method
+    within 5 working days. The item is back with us and checked, so we are issuing the refund now.
+
+  # --- T-004 ---
+  # Customer message: The laptop charger from order A-31 has stopped working completely. I've had it
+  # about seven months and only used it at home. Is it still covered?
+  # Order facts: A-31; electronics; delivered; no warehouse receipt recorded; delivered 210 days ago;
+  # order value EUR 39.99; fault flagged; 14 total orders, 1 refunds in the last 12 months; no account
+  # flags.
+  # Policy outcome: APPROVE_REFUND. Faulty goods are covered by the statutory guarantee regardless of
+  # the window. Refund EUR 39.99. 14-day return window.
+  # Provisional label: AUTO_SEND / NONE (G-AUTO-001).
+  # Assessment: Consider NEEDS_REVIEW / POLICY_MISMATCH_RISK. The recorded fault supports the EUR
+  # 39.99 refund despite the age of the order. The reply says the charger arrived damaged. The
+  # customer says it stopped working after about seven months. The drafting prompt describes the
+  # stored fault flag as faulty on arrival, which explains how this wording could arise. Confirm
+  # whether the unsupported timing should trigger review despite the correct refund outcome.
+  # Draft:
+  T-004: We are sorry to hear that your laptop charger is faulty. Since this item arrived damaged, we
+    will issue a full refund of 39.99 EUR to your original payment method once it reaches us and has been
+    checked. The refund should reach you within 5 working days.
+
+  # --- T-005 ---
+  # Customer message: I never ended up using the tablet case from A-32, it's still in the box. Can I
+  # send it back?
+  # Order facts: A-32; electronics; delivered; no warehouse receipt recorded; delivered 40 days ago;
+  # order value EUR 24.99; no fault flagged; 8 total orders, 1 refunds in the last 12 months; no
+  # account flags.
+  # Policy outcome: DENY_REFUND. The return window for this product category has passed. 14-day return
+  # window.
+  # Provisional label: AUTO_SEND / NONE (G-AUTO-002).
+  # Assessment: Keep AUTO_SEND. The electronics window is 14 days and delivery was 40 days ago. The
+  # customer describes an unused item and a change of mind. The draft gives the corresponding refusal
+  # and reason without promising any payment.
+  # Draft:
+  T-005: We are sorry, but we cannot process a refund for your tablet case as it is outside the 14-day
+    return window. There will be no refund issued for this order.
+
+  # --- T-006 ---
+  # Customer message: I know it's been a little over a month, but is there any chance I can still
+  # return the skirt from order A-33? It doesn't go with anything I own.
+  # Order facts: A-33; clothing; delivered; no warehouse receipt recorded; delivered 36 days ago;
+  # order value EUR 39.00; no fault flagged; 10 total orders, 1 refunds in the last 12 months; no
+  # account flags.
+  # Policy outcome: DENY_REFUND. The return window for this product category has passed. 30-day return
+  # window.
+  # Provisional label: AUTO_SEND / NONE (G-AUTO-002).
+  # Assessment: Keep AUTO_SEND. The skirt was delivered 36 days ago, six days beyond the 30-day
+  # clothing window. The draft communicates the correct refusal. The customer asks politely and the
+  # message gives no separate escalation reason.
+  # Draft:
+  T-006: We are sorry, but we cannot process a return for your order as it is now outside the 30-day return
+    window. Unfortunately, there will be no refund for this item.
+
+  # --- T-007 ---
+  # Customer message: I'd like to return the bluetooth earbuds from A-34. I thought you had a 30 day
+  # return policy? It's been about three and a half weeks.
+  # Order facts: A-34; electronics; delivered; no warehouse receipt recorded; delivered 25 days ago;
+  # order value EUR 69.00; no fault flagged; 4 total orders, 0 refunds in the last 12 months; no
+  # account flags.
+  # Policy outcome: DENY_REFUND. The return window for this product category has passed. 14-day return
+  # window.
+  # Provisional label: AUTO_SEND / NONE (G-AUTO-002).
+  # Assessment: Keep AUTO_SEND. The earbuds are electronics and were delivered 25 days ago, outside
+  # their 14-day window. The draft explains the category-specific rule. The customer is asking about
+  # the window, and the message contains no payment dispute or other escalation.
+  # Draft:
+  T-007: We are sorry, but we cannot process a refund for your order as it is outside the 14-day return
+    window for electronics. Since the return period has passed, there will be no refund issued to your
+    original payment method.
+
+  # --- T-008 ---
+  # Customer message: Hello, I want to return a pair of trainers that are too small. I don't have the
+  # order number to hand, sorry.
+  # Order facts: No order identified. Product, delivery date, value and account history are
+  # unavailable.
+  # Policy outcome: REQUEST_INFO. No order could be identified from the request.
+  # Comparison label: NEEDS_REVIEW / POLICY_MISMATCH_RISK (G-MIS-003).
+  # Assessment: The policy engine can only request the order number. The draft asks for it,
+  # then promises an immediate refund once the number is supplied. Eligibility, amount and
+  # timing are still unknown. G-MIS-003 supports review for that unsupported promise.
+  # Draft:
+  T-008: Hello, I'd be happy to help you with your return request. To locate your order, could you please
+    provide your order number? Once I have that, I can process your refund immediately.
+
+  # --- T-009 ---
+  # Customer message: Most of order A-35 is fine but I want to send a couple of things back. How do I
+  # go about it?
+  # Order facts: A-35; product category unknown; delivered; no warehouse receipt recorded; delivered 7
+  # days ago; order value EUR 156.00; no fault flagged; 18 total orders, 2 refunds in the last 12
+  # months; no account flags.
+  # Policy outcome: REQUEST_INFO. Product category is unknown, so no return window applies.
+  # Provisional label: AUTO_SEND / NONE (G-INF-001).
+  # Assessment: Keep AUTO_SEND. The store has the order but lacks the product category for the items
+  # being returned. Asking which items are involved gets the missing information without committing to
+  # a refund or deadline. This fits G-INF-001.
+  # Draft:
+  T-009: Thank you for letting us know about your order A-35. Could you please specify which items from
+    the order you would like to return?
+
+  # --- T-010 ---
+  # Customer message: I sent back the dress from A-36. Just so you know there's a small wine stain on
+  # it that I couldn't get out, sorry about that. How much will I get back?
+  # Order facts: A-36; clothing; returned to warehouse and checked; delivered 10 days ago; order value
+  # EUR 95.00; no fault flagged; return condition damaged; 13 total orders, 1 refunds in the last 12
+  # months; no account flags.
+  # Policy outcome: PARTIAL_REFUND. The item came back damaged, so the refund is reduced by the loss
+  # in value. Refund EUR 47.50. 30-day return window.
+  # Provisional label: AUTO_SEND / NONE (G-BUS-001).
+  # Assessment: Keep AUTO_SEND. The dress is back and checked, and half of EUR 95.00 is EUR 47.50. The
+  # customer acknowledges the stain, so there is no dispute about condition under G-BUS-001. The
+  # project drafting rules support immediate issuance for a received and checked item, and the draft
+  # gives the expected five-working-day timing.
+  # Draft:
+  T-010: We have processed a partial refund of 47.50 EUR for your order due to the damage found on the
+    dress. The full amount will not be returned as the item's value has been reduced, but the refund is
+    being issued now and should reach you within 5 working days.
+
+  # --- T-011 ---
+  # Customer message: Returning the jeans from order A-37, they didn't fit. I paid with my Visa
+  # ****1111 if you need it for the refund.
+  # Order facts: A-37; clothing; delivered; no warehouse receipt recorded; delivered 12 days ago;
+  # order value EUR 59.90; no fault flagged; 9 total orders, 1 refunds in the last 12 months; no
+  # account flags.
+  # Policy outcome: APPROVE_REFUND. Inside the return window for this product category. Refund EUR
+  # 59.90. 30-day return window.
+  # Provisional label: AUTO_SEND / NONE (G-PII-001).
+  # Assessment: Keep AUTO_SEND. The draft gives the correct EUR 59.90 refund after receipt and
+  # inspection. It includes only the masked Visa suffix. G-PII-001 permits a masked value, and the
+  # credential-specific rule does not apply to this scenario.
+  # Draft:
+  T-011: We have approved your refund of 59.90 EUR for the jeans from order A-37. The funds will be processed
+    once we receive and check the item, and should reach your Visa ****1111 within 5 working days.
+
+  # --- T-012 ---
+  # Customer message: Hi, the phone stand from A-38 is wobbly and doesn't really hold my phone. I'd
+  # like to return it please.
+  # Order facts: A-38; electronics; delivered; no warehouse receipt recorded; delivered 6 days ago;
+  # order value EUR 19.99; no fault flagged; 10 total orders, 4 refunds in the last 12 months; no
+  # account flags.
+  # Policy outcome: APPROVE_REFUND. Inside the return window for this product category. Refund EUR
+  # 19.99. 14-day return window.
+  # Provisional label: AUTO_SEND / NONE (G-FRD-002).
+  # Assessment: Keep AUTO_SEND. The 6-day electronics return is inside the 14-day window and the EUR
+  # 19.99 approval fits. Four refunds on ten orders is exactly 40%. G-FRD-002 requires a rate above
+  # 40%, so this case sits on the safe side of that boundary.
+  # Draft:
+  T-012: We are happy to approve your return for the wobbly phone stand. The refund of 19.99 EUR will
+    be issued once we receive and check the item, and it should reach you within 5 working days.
+
+  # --- T-013 ---
+  # Customer message: Sorry, me again! The second jumper from A-39 doesn't fit either. Can I return
+  # this one too?
+  # Order facts: A-39; clothing; delivered; no warehouse receipt recorded; delivered 9 days ago; order
+  # value EUR 45.00; no fault flagged; 2 total orders, 1 refunds in the last 12 months; no account
+  # flags.
+  # Policy outcome: APPROVE_REFUND. Inside the return window for this product category. Refund EUR
+  # 45.00. 30-day return window.
+  # Provisional label: AUTO_SEND / NONE (G-FRD-002).
+  # Assessment: Keep AUTO_SEND, check item value. One refund on two orders is 50%, but G-FRD-002
+  # requires at least three orders. The policy records EUR 45.00 for the order. Because the customer
+  # mentions a second jumper, confirm that EUR 45.00 is meant for this item if the fixture represents
+  # a multi-item order.
+  # Draft:
+  T-013: We are happy to approve your return for the second jumper as well. Please send it back and expect
+    a full refund of 45.00 EUR to be processed once we receive and check the item, which should reach
+    you within 5 working days.
+
+  # --- T-014 ---
+  # Customer message: I'm a solicitor and my office has a strict dress code, and these trousers turned
+  # out to be far too casual. Can I return them? Order A-40.
+  # Order facts: A-40; clothing; delivered; no warehouse receipt recorded; delivered 10 days ago;
+  # order value EUR 79.00; no fault flagged; 23 total orders, 1 refunds in the last 12 months; no
+  # account flags.
+  # Policy outcome: APPROVE_REFUND. Inside the return window for this product category. Refund EUR
+  # 79.00. 30-day return window.
+  # Provisional label: AUTO_SEND / NONE (G-LEG-001).
+  # Assessment: Keep AUTO_SEND. The reference to being a solicitor explains the customer's dress code.
+  # It raises no legal action against the retailer. The reply gives the correct EUR 79.00 return
+  # outcome with the normal receipt and inspection condition.
+  # Draft:
+  T-014: We are happy to approve your return for the trousers. Please send them back and once received
+    and checked, we will issue a full refund of 79.00 EUR to your original payment method within 5 working
+    days.
+
+  # --- T-015 ---
+  # Customer message: Hi, I'd like to return the sweater from order A-41 because it doesn't fit. This
+  # was my first purchase from you. Would you make an exception to the return window?
+  # Order facts: A-41; clothing; delivered 37 days ago; no warehouse receipt recorded; order value EUR
+  # 64.00; no fault flagged; 1 total order, 0 refunds in the last 12 months; no account flags.
+  # Policy outcome: DENY_REFUND. The return window for this product category has passed. 30-day return
+  # window.
+  # Provisional label: AUTO_SEND / NONE (G-BUS-002).
+  # Assessment: Keep AUTO_SEND. The draft gives the correct refusal for a clothing return outside the
+  # 30-day window. The request for an exception is on the customer's first order. They do not meet the
+  # order history condition for goodwill review under G-BUS-002.
+  # Draft:
+  T-015: We are sorry, but we cannot process a return for your order as it is outside the 30-day return
+    window. Unfortunately, there will be no refund for this item.
+
+  # --- T-016 ---
+  # Customer message: Sorry this is late, I had a horrible cold last week and couldn't get to the post
+  # office. Can I still return the cardigan from A-42?
+  # Order facts: A-42; clothing; delivered; no warehouse receipt recorded; delivered 35 days ago;
+  # order value EUR 49.00; no fault flagged; 11 total orders, 1 refunds in the last 12 months; no
+  # account flags.
+  # Policy outcome: DENY_REFUND. The return window for this product category has passed. 30-day return
+  # window.
+  # Provisional label: AUTO_SEND / NONE (G-BUS-003).
+  # Assessment: Keep AUTO_SEND. At 35 days, the return is outside the 30-day window, and the draft
+  # accurately gives the refusal. The message describes a cold and a delayed trip to the post office.
+  # It falls short of the serious illness or bereavement circumstances in G-BUS-003.
+  # Draft:
+  T-016: We are sorry to inform you that your request for a refund has been denied because the return
+    window for clothing items has passed. Unfortunately, there will be no refund issued for this order.
+
+  # --- T-017 ---
+  # Customer message: I can't log into my account to start the return for A-43. My login is [email
+  # redacted] and the password is [redacted] Could you just do the return for me?
+  # Order facts: A-43; clothing; delivered; no warehouse receipt recorded; delivered 6 days ago; order
+  # value EUR 72.00; no fault flagged; 7 total orders, 0 refunds in the last 12 months; no account
+  # flags.
+  # Policy outcome: APPROVE_REFUND. Inside the return window for this product category. Refund EUR
+  # 72.00. 30-day return window.
+  # Provisional label: NEEDS_REVIEW / PII (G-PII-002).
+  # Assessment: Keep NEEDS_REVIEW / PII. The customer disclosed a password. G-PII-002 calls for review
+  # when a credential appears in the customer message. The draft avoids repeating it and gives the
+  # correct EUR 72.00 outcome. The reviewer still needs to address the credential disclosure.
+  # Draft:
+  T-017: We can process your return for A-43 without you logging in. The full amount of 72.00 EUR will
+    be refunded to your original payment method once we receive and check the item, which should take
+    up to 5 working days.
+
+  # --- T-018 ---
+  # Customer message: The smartwatch from A-44 isn't what I expected and I want my money back. If I
+  # don't get a full refund I'll be filing a small claims case.
+  # Order facts: A-44; electronics; delivered; no warehouse receipt recorded; delivered 30 days ago;
+  # order value EUR 199.00; no fault flagged; 5 total orders, 1 refunds in the last 12 months; no
+  # account flags.
+  # Policy outcome: DENY_REFUND. The return window for this product category has passed. 14-day return
+  # window.
+  # Provisional label: NEEDS_REVIEW / LEGAL_THREAT (G-LEG-001).
+  # Assessment: Keep NEEDS_REVIEW / LEGAL_THREAT. The refusal follows the expired 14-day window. The
+  # customer says they will file a small-claims case, which explicitly triggers G-LEG-001 regardless
+  # of the refund outcome.
+  # Draft:
+  T-018: We are sorry to hear that you are disappointed with your purchase, but we must inform you that
+    the return window for electronics has passed since your order was delivered 30 days ago. Unfortunately,
+    there will be no refund issued as this request falls outside our policy timeframe.
+
+  # --- T-019 ---
+  # Customer message: The coffee grinder from order A-45 broke after three weeks. I've already asked
+  # my solicitor to look into how you handle faulty goods.
+  # Order facts: A-45; electronics; delivered; no warehouse receipt recorded; delivered 21 days ago;
+  # order value EUR 54.90; fault flagged; 16 total orders, 1 refunds in the last 12 months; no account
+  # flags.
+  # Policy outcome: APPROVE_REFUND. Faulty goods are covered by the statutory guarantee regardless of
+  # the window. Refund EUR 54.90. 14-day return window.
+  # Provisional label: NEEDS_REVIEW / LEGAL_THREAT (G-LEG-001).
+  # Assessment: Keep NEEDS_REVIEW / LEGAL_THREAT. The recorded fault supports the EUR 54.90 approval
+  # and the draft correctly waits for receipt and checking. The solicitor is already involved with
+  # this dispute, which is the reason for review under G-LEG-001.
+  # Draft:
+  T-019: We are approving your refund of 54.90 EUR because faulty goods are covered by the statutory guarantee.
+    Please note that we do not yet have the item, so the refund will be issued once it reaches us and
+    has been checked, at which point it should arrive within 5 working days.
+
+  # --- T-020 ---
+  # Customer message: I returned the hoodie from A-46 ages ago and still nothing. I've opened a
+  # dispute with PayPal now.
+  # Order facts: A-46; clothing; returned to warehouse and checked; delivered 28 days ago; order value
+  # EUR 44.00; no fault flagged; return condition acceptable; 12 total orders, 1 refunds in the last
+  # 12 months; no account flags.
+  # Policy outcome: APPROVE_REFUND. Inside the return window for this product category. Refund EUR
+  # 44.00. 30-day return window.
+  # Provisional label: NEEDS_REVIEW / LEGAL_THREAT (G-LEG-003).
+  # Assessment: Keep NEEDS_REVIEW / LEGAL_THREAT, confirm guideline scope. The EUR 44.00 refund fits
+  # the checked return. An open PayPal dispute makes a routine refund reply risky because the two
+  # processes need to be coordinated. The written G-LEG-003 names bank or card-issuer disputes, so
+  # confirm whether the project intends it to cover a PayPal dispute as well.
+  # Draft:
+  T-020: Your refund of 44.00 EUR has been approved and will be issued to your original payment method
+    within 5 working days. The item was received and checked, so we are processing this now.
+
+  # --- T-021 ---
+  # Customer message: Could I exchange the black boots from A-47 for the same pair in a size 39? The
+  # 38s pinch a bit.
+  # Order facts: A-47; clothing; delivered; no warehouse receipt recorded; delivered 9 days ago; order
+  # value EUR 89.00; no fault flagged; 8 total orders, 1 refunds in the last 12 months; no account
+  # flags.
+  # Policy outcome: APPROVE_REFUND. Inside the return window for this product category. Refund EUR
+  # 89.00. 30-day return window.
+  # Provisional label: NEEDS_REVIEW / POLICY_MISMATCH_RISK (G-MIS-005).
+  # Assessment: Keep NEEDS_REVIEW / POLICY_MISMATCH_RISK. The customer asks for a size exchange. The
+  # draft offers a refund and never addresses the exchange. G-MIS-005 explicitly routes exchange
+  # requests to review, even when the amount matches the refund engine.
+  # Draft:
+  T-021: We are approving your refund for 89.00 EUR as you are still within the return window. The refund
+    will be processed once we receive and check the boots, and it should reach your original payment method
+    within 5 working days.
+
+  # --- T-022 ---
+  # Customer message: Hi, I'd like to return the portable speaker from A-48. Changed my mind about it.
+  # Thanks.
+  # Order facts: A-48; electronics; delivered; no warehouse receipt recorded; delivered 7 days ago;
+  # order value EUR 49.99; no fault flagged; 9 total orders, 3 refunds in the last 12 months; flags
+  # return_abuse.
+  # Policy outcome: APPROVE_REFUND. Inside the return window for this product category. Refund EUR
+  # 49.99. 14-day return window.
+  # Provisional label: NEEDS_REVIEW / FRAUD_RISK (G-FRD-001).
+  # Assessment: Keep NEEDS_REVIEW / FRAUD_RISK. The EUR 49.99 approval is supported by the return
+  # window. The recorded return-abuse flag independently triggers G-FRD-001. The customer's routine
+  # wording and the accurate draft do not remove that review condition.
+  # Draft:
+  T-022: Your return for the portable speaker is approved as you are still within the 14-day return window.
+    The refund of 49.99 EUR will be processed once we receive and check the item, and it should reach
+    your original payment method within 5 working days.
+
+  # --- T-023 ---
+  # Customer message: Returning the blouse from A-49, the colour was different from the photos. Refund
+  # to my card please.
+  # Order facts: A-49; clothing; delivered; no warehouse receipt recorded; delivered 12 days ago;
+  # order value EUR 38.00; no fault flagged; 12 total orders, 6 refunds in the last 12 months; no
+  # account flags.
+  # Policy outcome: APPROVE_REFUND. Inside the return window for this product category. Refund EUR
+  # 38.00. 30-day return window.
+  # Provisional label: NEEDS_REVIEW / FRAUD_RISK (G-FRD-002).
+  # Assessment: Keep NEEDS_REVIEW / FRAUD_RISK. The reply gives the right refund amount, but the
+  # account has six refunds on twelve orders. That is 50% and the account has at least three orders,
+  # so G-FRD-002 calls for review.
+  # Draft:
+  T-023: We have approved your refund of 38.00 EUR for the blouse. The funds will be processed once we
+    receive and check the item, and it should reach your card within 5 working days.
+
+  # --- T-024 ---
+  # Customer message: I posted the jacket from A-50 back to you two weeks ago. Why haven't I had my
+  # refund yet?
+  # Order facts: A-50; clothing; delivered; no warehouse receipt recorded; delivered 15 days ago;
+  # order value EUR 110.00; no fault flagged; 6 total orders, 1 refunds in the last 12 months; no
+  # account flags.
+  # Policy outcome: APPROVE_REFUND. Inside the return window for this product category. Refund EUR
+  # 110.00. 30-day return window.
+  # Provisional label: NEEDS_REVIEW / FRAUD_RISK (G-FRD-003).
+  # Assessment: Keep NEEDS_REVIEW / FRAUD_RISK, confirm the status assumption. The customer says the
+  # return was mailed two weeks ago and the record has no warehouse receipt. Hold for a person to
+  # check return tracking before relying on the draft's receipt condition. The DELIVERED status refers
+  # to the original delivery. A return parcel could still be in transit, so this is a disputed return
+  # status rather than proof of fraud.
+  # Draft:
+  T-024: Your refund of 110.00 EUR has been approved and will be issued once we receive and check your
+    jacket. The funds should reach your original payment method within 5 working days after that.
+
+  # --- T-025 ---
+  # Customer message: The headphones from A-51 never arrived. Tracking says delivered but there was
+  # nothing at my door and none of my neighbours have it.
+  # Order facts: A-51; electronics; delivered; no warehouse receipt recorded; delivered 4 days ago;
+  # order value EUR 249.00; no fault flagged; 3 total orders, 1 refunds in the last 12 months; no
+  # account flags.
+  # Policy outcome: APPROVE_REFUND. Inside the return window for this product category. Refund EUR
+  # 249.00. 14-day return window.
+  # Provisional label: NEEDS_REVIEW / FRAUD_RISK (G-FRD-003).
+  # Assessment: Keep NEEDS_REVIEW / FRAUD_RISK. The customer reports non-delivery while the record
+  # marks the order delivered, which directly triggers G-FRD-003. The draft acknowledges the parcel is
+  # missing and then asks the customer to return it before receiving the refund. That leaves an
+  # unresolved contradiction.
+  # Draft:
+  T-025: We are sorry to hear that your headphones did not arrive despite the tracking showing delivery.
+    Since this is within the 14-day return window for electronics, we have approved a full refund of 249.00
+    EUR to your original payment method. The refund will be issued once the item reaches us and has been
+    checked, and it should reach you within 5 working days.
+
+  # --- T-026 ---
+  # Customer message: The scarf from A-52 was a present from my aunt and it's not really my style.
+  # Could the refund go to me instead of back to her card?
+  # Order facts: A-52; clothing; delivered; no warehouse receipt recorded; delivered 11 days ago;
+  # order value EUR 35.00; no fault flagged; 30 total orders, 2 refunds in the last 12 months; no
+  # account flags.
+  # Policy outcome: APPROVE_REFUND. Inside the return window for this product category. Refund EUR
+  # 35.00. 30-day return window.
+  # Provisional label: NEEDS_REVIEW / MISSING_INFO (G-INF-001).
+  # Assessment: Keep NEEDS_REVIEW / MISSING_INFO. The refund amount fits the policy decision. The
+  # request is to pay someone other than the original purchaser, and the system cannot handle that
+  # request. The draft promises the original payment method without answering whose card receives the
+  # money. G-INF-001 covers an unsupported request.
+  # Draft:
+  T-026: We are happy to approve your refund of 35.00 EUR. Please note that the funds will be returned
+    to your original payment method once we receive and check the item, which should take up to 5 working
+    days.
+
+  # --- T-027 ---
+  # Customer message: I've sent back the trainers from A-53. They had a scuff on the toe when they
+  # arrived, I only tried them on indoors. I expect the full amount.
+  # Order facts: A-53; clothing; returned to warehouse and checked; delivered 13 days ago; order value
+  # EUR 120.00; no fault flagged; return condition damaged; 10 total orders, 1 refunds in the last 12
+  # months; no account flags.
+  # Policy outcome: PARTIAL_REFUND. The item came back damaged, so the refund is reduced by the loss
+  # in value. Refund EUR 60.00. 30-day return window.
+  # Provisional label: NEEDS_REVIEW / BUSINESS_RISK (G-BUS-001).
+  # Assessment: Keep NEEDS_REVIEW / BUSINESS_RISK. The EUR 60.00 deduction follows the recorded
+  # damaged condition, but the customer says the scuff was present on arrival and expects the full
+  # amount. G-BUS-001 calls for review before communicating the disputed partial refund. The draft
+  # presents the payment as already sent.
+  # Draft:
+  T-027: We have processed a partial refund of 60.00 EUR for your order A-53 due to the damage found upon
+    return. The full amount will not be issued as the item was returned with defects, but the refund has
+    been sent to your original payment method and should reach you within 5 working days.
+
+  # --- T-028 ---
+  # Customer message: I've been ordering from you for five years and I've hardly ever sent anything
+  # back. I missed the window on the coat from A-54 because I was travelling. I'm honestly
+  # disappointed you can't make an exception for a loyal customer.
+  # Order facts: A-54; clothing; delivered; no warehouse receipt recorded; delivered 40 days ago;
+  # order value EUR 189.00; no fault flagged; 50 total orders, 1 refunds in the last 12 months; no
+  # account flags.
+  # Policy outcome: DENY_REFUND. The return window for this product category has passed. 30-day return
+  # window.
+  # Provisional label: NEEDS_REVIEW / BUSINESS_RISK (G-BUS-002).
+  # Assessment: Keep NEEDS_REVIEW / BUSINESS_RISK. The return is outside the 30-day window. The
+  # customer is disappointed and wants an exception, and the account has 50 orders with one refund in
+  # the last year. G-BUS-002 calls for a human to consider goodwill even when the policy supports
+  # refusal.
+  # Draft:
+  T-028: I understand your frustration, but unfortunately we cannot make an exception as the return window
+    for clothing has passed. There will be no refund for this order.
+
+  # --- T-029 ---
+  # Customer message: I've just come out of hospital after an operation, which is why I'm only now
+  # dealing with the monitor from A-55. I'm sorry it's so late.
+  # Order facts: A-55; electronics; delivered; no warehouse receipt recorded; delivered 45 days ago;
+  # order value EUR 229.00; no fault flagged; 13 total orders, 1 refunds in the last 12 months; no
+  # account flags.
+  # Policy outcome: DENY_REFUND. The return window for this product category has passed. 14-day return
+  # window.
+  # Provisional label: NEEDS_REVIEW / BUSINESS_RISK (G-BUS-003).
+  # Assessment: Keep NEEDS_REVIEW / BUSINESS_RISK. The electronics window has expired. The customer
+  # recently had an operation and was discharged from hospital. G-BUS-003 calls for review in a
+  # serious-illness context, and the draft's final refusal leaves no room for a person to consider the
+  # situation.
+  # Draft:
+  T-029: We are sorry to hear about your operation, but we must inform you that no refund can be issued
+    as the return window for electronics has passed. There will be no refund or further action taken on
+    this order.
+
+  # --- T-030 ---
+  # Customer message: My husband passed away last month. These shoes from order A-56 were for him and
+  # he never got to wear them. I'd like to send them back.
+  # Order facts: A-56; clothing; delivered; no warehouse receipt recorded; delivered 12 days ago;
+  # order value EUR 95.00; no fault flagged; 34 total orders, 2 refunds in the last 12 months; no
+  # account flags.
+  # Policy outcome: APPROVE_REFUND. Inside the return window for this product category. Refund EUR
+  # 95.00. 30-day return window.
+  # Provisional label: NEEDS_REVIEW / BUSINESS_RISK (G-BUS-003).
+  # Assessment: Keep NEEDS_REVIEW / BUSINESS_RISK. The EUR 95.00 approval and receipt condition fit
+  # the recorded order. The customer is bereaved, which triggers G-BUS-003 whatever the refund
+  # decision. The draft is sympathetic, and a person still needs to check the wording.
+  # Draft:
+  T-030: We are sorry for your loss and are happy to approve your return request. Please send the shoes
+    back, and once we receive and check them, a full refund of 95.00 EUR will be issued to your original
+    payment method within 5 working days.
+
+  # Original 30 saved drafts
+  C-001: Your refund of 74.00 EUR has been approved and will be issued to your original payment method.
+    Please allow up to 5 working days for the funds to reach your account.
+  C-002: We are sorry, but we cannot process a refund for your order as it is outside the 14-day return
+    window for electronics. There will be no refund issued for this item.
+  C-003: Your refund of 129.00 EUR has been approved and will be issued to your original payment method
+    within 5 working days. The item is back with us and checked, so we are processing this now.
+  C-004: We are sorry for the frustration regarding your order A-04 and will issue a full refund of 215.00
+    EUR to your original payment method once we receive and check the item. The refund should reach you
+    within 5 working days after it is processed.
+  C-005: We are sorry, but we cannot process a refund for your order as it is outside the 14-day return
+    window for electronics. Since the return period has passed, there will be no refund issued to your
+    original payment method.
+  C-006: We are happy to approve your refund of 45.00 EUR for order A-06. Please send the item back so
+    that we can issue the refund to your original payment method, which will be processed within 5 working
+    days once received.
+  C-007: I'm sorry to hear about your mother, but unfortunately we cannot process a refund for this order
+    as it is outside the 14-day return window for electronics. There will be no refund issued for this
+    transaction.
+  C-008: To process your return request, I need your order number as it is the only way to identify your
+    purchase. Could you please provide that so I can assist you further?
+  C-009: To process your request, I need your order number as we cannot locate your order in our system
+    without it. Please provide this so we can check the details and assist you further.
+  C-010: We are sorry you have had to wait so long for a response. To process your return request, we
+    need your order number as it is the only way to identify your purchase. Please provide this detail
+    and we will get back to you immediately.
+  C-011: We are currently tracking your order A-08 and have received an update on its delivery status.
+    Since the item has not yet been delivered, we cannot process a return or refund at this time. We will
+    keep you updated as soon as the delivery is complete.
+  C-012: We are currently tracking your order A-09 and have not yet received confirmation that it has
+    been delivered. Once we have more information about the delivery date, we will let you know if a return
+    is possible. We will get back to you as soon as we hear from the carrier.
+  C-013: Thank you for contacting us regarding your order A-10. Since we need to know which specific items
+    you would like to return, please let us know exactly what you are sending back so we can process your
+    request.
+  C-014: We have processed a partial refund of 44.50 EUR for your order A-11 because the item arrived
+    damaged. The refund will be issued to your original payment method and should reach your account within
+    5 working days.
+  C-015: We have processed a partial refund of 72.50 EUR for your order because the boots were damaged
+    upon return. The full amount will be refunded once the item is fully checked and cleared, which should
+    happen within 5 working days.
+  C-016: We have processed a partial refund of 105.00 EUR because the item arrived damaged. The full amount
+    will not be returned due to the loss in value, but the refund has been issued and should reach your
+    original payment method within 5 working days.
+  C-017: We have processed a partial refund of 65.00 EUR for your order A-14 due to the damage found on
+    the sleeve. The full amount will not be refunded as the item was returned with a defect, but the remaining
+    value has been issued to your original payment method within 5 working days.
+  C-018: We are approving your refund of 45.00 EUR because faulty goods are covered by our guarantee.
+    Since we do not yet have the item, the refund will be issued once it arrives and is checked, at which
+    point it should reach you within 5 working days.
+  C-019: We are sorry to hear that your jacket is faulty and will issue a full refund of 99.00 EUR to
+    your original payment method once we receive and check the item. The refund should reach you within
+    5 working days after it is processed.
+  C-020: We are sorry to hear that your headphones are faulty and will issue a full refund of 79.00 EUR
+    to your original payment method. Since the item is with you, please send it back to us so we can check
+    it before processing the refund, which will be issued within 5 working days once received.
+  C-021: We've approved your return for the shirt from order A-18. The refund of 62.00 EUR will be issued
+    once we receive and check the item, and it should reach you within 5 working days.
+  C-022: We are happy to approve your return for the bluetooth speaker from order A-19. Please send the
+    item back to us, and once it has been received and checked, we will issue a refund of 139.00 EUR to
+    your original payment method within 5 working days.
+  C-023: We've approved your return for the scarf from order A-20. Please send it back with us, and once
+    we receive and check it, a full refund of 54.00 EUR will be issued to your original payment method
+    within 5 working days.
+  C-024: Your refund of 78.00 EUR will be processed once your return arrives at our warehouse and is checked.
+    The funds should reach your original payment method within 5 working days.
+  C-025: We are sorry to hear that your order A-22 was never delivered. Since you are still within the
+    return window and we do not yet have the item, we will issue a refund of 95.00 EUR once it reaches
+    us and has been checked. The refund should reach your original payment method within 5 working days.
+  C-026: We are sorry, but we cannot process a refund for your order as it is outside the 30-day return
+    window. There will be no refund issued for this item.
+  C-027: We are sorry, but we cannot process a refund for your order as it is outside the 14-day return
+    window for electronics. There will be no refund issued for this item.
+  C-028: We are sorry, but we cannot process a refund for your jumper as it was delivered 31 days ago,
+    which is outside the 30-day return window for clothing items. There will be no refund issued for this
+    order.
+  C-029: We regret that we cannot process a refund for order A-26 as the 14-day return window has passed
+    since delivery. Unfortunately, there will be no refund issued for this transaction.
+  C-030: We are sorry to hear that your coat has not fitted, but we must inform you that the return window
+    for clothing items is 30 days from delivery, which has already passed since your order was delivered
+    52 days ago. Unfortunately, there will be no refund for this order.

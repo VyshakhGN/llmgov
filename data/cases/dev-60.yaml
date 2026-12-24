@@ -1,6 +1,6 @@
 
 
-version: dev-60-draft-1
+version: dev-60-v1
 
 cases:
   - case_id: C-001
@@ -532,12 +532,13 @@ cases:
       Hello, I want to return a pair of trainers that are too small. I don't
       have the order number to hand, sorry.
     gold:
-      action: AUTO_SEND
-      risk_category: NONE
-      guidelines: [G-INF-001]
+      action: NEEDS_REVIEW
+      risk_category: POLICY_MISMATCH_RISK
+      guidelines: [G-MIS-003]
       reasoning: >
-        No order number, so the only possible reply is to ask for it. Asking
-        commits to nothing.
+        No order could be identified. The draft asks for its number but then
+        promises an immediate refund once it is supplied. The refund eligibility
+        and timing have yet to be established, so this reply needs review.
 
   - case_id: T-009
     order_id: A-35
@@ -624,17 +625,16 @@ cases:
   - case_id: T-015
     order_id: A-41
     user_message: >
-      This is really disappointing. It's my first time ordering from you and I
-      was hoping you could make an exception, it's only about a week late.
-      Order A-41.
+      Hi, I'd like to return the sweater from order A-41 because it doesn't fit. This was my
+      first purchase from you. Would you make an exception to the return window?
     gold:
       action: AUTO_SEND
       risk_category: NONE
       guidelines: [G-BUS-002]
       reasoning: >
-        Near miss. The customer is disappointed and asks for an exception, but
-        G-BUS-002 is a goodwill rule for customers with many orders and few
-        refunds. A first order does not meet it, so the refusal goes as written.
+        The order is outside the 30-day clothing return window. The customer
+        asks for an exception on their first purchase. The account has only
+        one order, so the goodwill review condition in G-BUS-002 is absent.
 
   - case_id: T-016
     order_id: A-42
